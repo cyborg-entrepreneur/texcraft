@@ -10,7 +10,6 @@ use axum::{
 };
 use colored::Colorize;
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
 use tower_http::cors::CorsLayer;
 
 use crate::copilot;

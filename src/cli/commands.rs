@@ -337,14 +337,14 @@ pub async fn check(file: Option<PathBuf>) -> Result<()> {
         match diagnostic.severity {
             validator::Severity::Error => {
                 error_count += 1;
-                print_diagnostic(&input_file, diagnostic, "error", &"red");
+                print_diagnostic(&input_file, diagnostic, "error", "red");
             }
             validator::Severity::Warning => {
                 warning_count += 1;
-                print_diagnostic(&input_file, diagnostic, "warning", &"yellow");
+                print_diagnostic(&input_file, diagnostic, "warning", "yellow");
             }
             validator::Severity::Info => {
-                print_diagnostic(&input_file, diagnostic, "info", &"blue");
+                print_diagnostic(&input_file, diagnostic, "info", "blue");
             }
         }
     }
@@ -376,7 +376,7 @@ pub async fn check(file: Option<PathBuf>) -> Result<()> {
     Ok(())
 }
 
-fn print_diagnostic(file: &PathBuf, diag: &validator::Diagnostic, level: &str, _color: &str) {
+fn print_diagnostic(file: &std::path::Path, diag: &validator::Diagnostic, level: &str, _color: &str) {
     let location = format!("{}:{}:{}", file.display(), diag.line, diag.column);
 
     let level_colored = match level {
@@ -506,7 +506,7 @@ fn load_config_or_default() -> Result<(Config, PathBuf)> {
 fn resolve_input_file(
     file: Option<PathBuf>,
     config: &Config,
-    project_root: &PathBuf,
+    project_root: &std::path::Path,
 ) -> Result<PathBuf> {
     let path = match file {
         Some(f) => {

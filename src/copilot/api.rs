@@ -45,6 +45,7 @@ struct ContentBlock {
 
 /// Non-streaming API response
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct ApiResponse {
     content: Vec<ContentBlock>,
     stop_reason: Option<String>,
@@ -53,6 +54,7 @@ struct ApiResponse {
 /// Streaming event types
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type")]
+#[allow(dead_code)]
 enum StreamEvent {
     #[serde(rename = "message_start")]
     MessageStart { message: serde_json::Value },

@@ -355,10 +355,9 @@ fn parse_log(content: &str) -> (Vec<String>, Vec<String>) {
             let msg = &caps[2];
             // Try to get line number from following lines
             let line_info = if i + 1 < lines.len() {
-                if let Some(line_caps) = Regex::new(r"on input line (\d+)")
-                    .unwrap()
-                    .captures(lines[i + 1])
-                {
+                static INPUT_LINE_RE: std::sync::LazyLock<Regex> =
+                    std::sync::LazyLock::new(|| Regex::new(r"on input line (\d+)").unwrap());
+                if let Some(line_caps) = INPUT_LINE_RE.captures(lines[i + 1]) {
                     format!(" (line {})", &line_caps[1])
                 } else {
                     String::new()

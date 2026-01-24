@@ -557,7 +557,7 @@ fn extract_suggestions(text: &str) -> Vec<String> {
             let line = line.trim();
             if line.starts_with('-') || line.starts_with('•') || line.starts_with('*') {
                 let suggestion =
-                    line.trim_start_matches(|c| c == '-' || c == '•' || c == '*' || c == ' ');
+                    line.trim_start_matches(|c| matches!(c, '-' | '•' | '*' | ' '));
                 if !suggestion.is_empty() {
                     suggestions.push(suggestion.to_string());
                 }
