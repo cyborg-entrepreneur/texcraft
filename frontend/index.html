@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>texcraft Preview</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-icon">📄</span>
+            <span class="logo-text">texcraft</span>
+        </div>
+        <div class="status" id="connection-status">
+            <span class="status-indicator"></span>
+            <span class="status-text">Connecting...</span>
+        </div>
+        <nav class="toolbar">
+            <div class="toolbar-group">
+                <button id="btn-prev" title="Previous Page (←)">
+                    <span>◀</span>
+                </button>
+                <span class="page-display">
+                    <span id="current-page">1</span>
+                    <span>/</span>
+                    <span id="total-pages">1</span>
+                </span>
+                <button id="btn-next" title="Next Page (→)">
+                    <span>▶</span>
+                </button>
+            </div>
+            <div class="toolbar-group">
+                <button id="btn-zoom-out" title="Zoom Out (-)">
+                    <span>−</span>
+                </button>
+                <span class="zoom-display" id="zoom-display">100%</span>
+                <button id="btn-zoom-in" title="Zoom In (+)">
+                    <span>+</span>
+                </button>
+                <button id="btn-fit-width" title="Fit Width (W)">
+                    <span>↔</span>
+                </button>
+                <button id="btn-fit-page" title="Fit Page (F)">
+                    <span>⬜</span>
+                </button>
+            </div>
+            <div class="toolbar-group">
+                <button id="btn-download" title="Download PDF">
+                    <span>⬇</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main id="viewer">
+        <div id="pdf-container"></div>
+        <div id="loading-overlay">
+            <div class="spinner"></div>
+            <p>Loading document...</p>
+        </div>
+        <div id="error-overlay" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <p id="error-message">Error loading document</p>
+            <button id="btn-retry">Retry</button>
+        </div>
+    </main>
+
+    <footer>
+        <div class="build-info" id="build-info">
+            Ready
+        </div>
+        <div class="shortcuts-hint">
+            Press <kbd>?</kbd> for keyboard shortcuts
+        </div>
+    </footer>
+
+    <div id="shortcuts-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2>Keyboard Shortcuts</h2>
+            <table>
+                <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Previous / Next page</td></tr>
+                <tr><td><kbd>+</kbd> / <kbd>-</kbd></td><td>Zoom in / out</td></tr>
+                <tr><td><kbd>W</kbd></td><td>Fit to width</td></tr>
+                <tr><td><kbd>F</kbd></td><td>Fit to page</td></tr>
+                <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / Last page</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Close this dialog</td></tr>
+            </table>
+            <button id="btn-close-shortcuts">Close</button>
+        </div>
+    </div>
+
+    <script src="preview.js"></script>
+</body>
+</html>

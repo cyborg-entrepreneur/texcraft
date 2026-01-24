@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>texcraft Preview</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #2a2a2a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3a3a3a;
+        }
+
+        .logo {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #4fc3f7;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4caf50;
+        }
+
+        .status-dot.disconnected {
+            background: #f44336;
+        }
+
+        .status-dot.building {
+            background: #ff9800;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .toolbar button {
+            background: #3a3a3a;
+            border: none;
+            color: #fff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .toolbar button:hover {
+            background: #4a4a4a;
+        }
+
+        .toolbar button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            overflow: auto;
+            padding: 1rem;
+            background: #252525;
+        }
+
+        #pdf-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-container {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .page-container canvas {
+            display: block;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #888;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #3a3a3a;
+            border-top-color: #4fc3f7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ff5252;
+            color: white;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem;
+            text-align: center;
+        }
+
+        footer {
+            background: #2a2a2a;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            color: #666;
+            border-top: 1px solid #3a3a3a;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .page-info {
+            color: #888;
+        }
+
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .zoom-controls input {
+            width: 50px;
+            background: #3a3a3a;
+            border: none;
+            color: #fff;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">texcraft</div>
+        <div class="status">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Connecting...</span>
+        </div>
+        <div class="toolbar">
+            <button id="prev-page" title="Previous Page">&larr; Prev</button>
+            <button id="next-page" title="Next Page">Next &rarr;</button>
+            <button id="zoom-out" title="Zoom Out">−</button>
+            <button id="zoom-in" title="Zoom In">+</button>
+            <button id="fit-width" title="Fit Width">Fit</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="pdf-container">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <div>Loading PDF...</div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="page-info">
+            Page <span id="current-page">-</span> of <span id="total-pages">-</span>
+        </div>
+        <div class="zoom-controls">
+            Zoom: <input type="text" id="zoom-level" value="100" readonly>%
+        </div>
+    </footer>
+
+    <script>
+        // PDF.js configuration
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let pdfDoc = null;
+        let currentPage = 1;
+        let scale = 1.0;
+        let ws = null;
+        let scrollPosition = 0;
+
+        const container = document.getElementById('pdf-container');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const currentPageSpan = document.getElementById('current-page');
+        const totalPagesSpan = document.getElementById('total-pages');
+        const zoomLevel = document.getElementById('zoom-level');
+
+        // Initialize WebSocket connection
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+
+            ws.onopen = () => {
+                statusDot.classList.remove('disconnected', 'building');
+                statusText.textContent = 'Connected';
+            };
+
+            ws.onmessage = (event) => {
+                if (event.data === 'reload') {
+                    statusDot.classList.add('building');
+                    statusText.textContent = 'Reloading...';
+                    // Save scroll position
+                    scrollPosition = document.querySelector('main').scrollTop;
+                    loadPdf();
+                }
+            };
+
+            ws.onclose = () => {
+                statusDot.classList.add('disconnected');
+                statusText.textContent = 'Disconnected';
+                // Reconnect after a delay
+                setTimeout(connectWebSocket, 2000);
+            };
+
+            ws.onerror = () => {
+                statusDot.classList.add('disconnected');
+                statusText.textContent = 'Connection error';
+            };
+        }
+
+        // Load PDF
+        async function loadPdf() {
+            try {
+                // Add cache-busting parameter
+                const url = `/pdf?t=${Date.now()}`;
+                const loadingTask = pdfjsLib.getDocument(url);
+                pdfDoc = await loadingTask.promise;
+
+                totalPagesSpan.textContent = pdfDoc.numPages;
+                currentPageSpan.textContent = currentPage;
+
+                await renderAllPages();
+
+                statusDot.classList.remove('building');
+                statusText.textContent = 'Connected';
+
+                // Restore scroll position
+                setTimeout(() => {
+                    document.querySelector('main').scrollTop = scrollPosition;
+                }, 100);
+
+            } catch (error) {
+                console.error('Error loading PDF:', error);
+                container.innerHTML = `
+                    <div class="error">
+                        <p>Error loading PDF</p>
+                        <p style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.8;">
+                            ${error.message || 'The document may still be building.'}
+                        </p>
+                    </div>
+                `;
+                statusDot.classList.remove('building');
+                statusText.textContent = 'Error';
+            }
+        }
+
+        // Render all pages
+        async function renderAllPages() {
+            container.innerHTML = '';
+
+            for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+                const page = await pdfDoc.getPage(pageNum);
+                const viewport = page.getViewport({ scale });
+
+                const pageContainer = document.createElement('div');
+                pageContainer.className = 'page-container';
+                pageContainer.dataset.page = pageNum;
+
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                pageContainer.appendChild(canvas);
+                container.appendChild(pageContainer);
+
+                await page.render({
+                    canvasContext: context,
+                    viewport: viewport
+                }).promise;
+            }
+
+            updateZoomDisplay();
+        }
+
+        // Update zoom display
+        function updateZoomDisplay() {
+            zoomLevel.value = Math.round(scale * 100);
+        }
+
+        // Zoom functions
+        function zoomIn() {
+            scale = Math.min(scale * 1.25, 5);
+            renderAllPages();
+        }
+
+        function zoomOut() {
+            scale = Math.max(scale / 1.25, 0.25);
+            renderAllPages();
+        }
+
+        function fitWidth() {
+            if (!pdfDoc) return;
+            pdfDoc.getPage(1).then(page => {
+                const viewport = page.getViewport({ scale: 1 });
+                const containerWidth = document.querySelector('main').clientWidth - 40;
+                scale = containerWidth / viewport.width;
+                renderAllPages();
+            });
+        }
+
+        // Navigation
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                scrollToPage(currentPage);
+            }
+        }
+
+        function nextPage() {
+            if (pdfDoc && currentPage < pdfDoc.numPages) {
+                currentPage++;
+                scrollToPage(currentPage);
+            }
+        }
+
+        function scrollToPage(pageNum) {
+            const pageEl = container.querySelector(`[data-page="${pageNum}"]`);
+            if (pageEl) {
+                pageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                currentPageSpan.textContent = pageNum;
+            }
+        }
+
+        // Track current page on scroll
+        function updateCurrentPage() {
+            const pages = container.querySelectorAll('.page-container');
+            const mainRect = document.querySelector('main').getBoundingClientRect();
+
+            for (const page of pages) {
+                const rect = page.getBoundingClientRect();
+                if (rect.top <= mainRect.top + 100 && rect.bottom > mainRect.top + 100) {
+                    currentPage = parseInt(page.dataset.page);
+                    currentPageSpan.textContent = currentPage;
+                    break;
+                }
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                prevPage();
+            } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                nextPage();
+            } else if (e.key === '+' || e.key === '=') {
+                zoomIn();
+            } else if (e.key === '-') {
+                zoomOut();
+            } else if (e.key === '0') {
+                fitWidth();
+            }
+        });
+
+        // Event listeners
+        document.getElementById('prev-page').addEventListener('click', prevPage);
+        document.getElementById('next-page').addEventListener('click', nextPage);
+        document.getElementById('zoom-in').addEventListener('click', zoomIn);
+        document.getElementById('zoom-out').addEventListener('click', zoomOut);
+        document.getElementById('fit-width').addEventListener('click', fitWidth);
+        document.querySelector('main').addEventListener('scroll', updateCurrentPage);
+
+        // Initialize
+        connectWebSocket();
+        loadPdf();
+    </script>
+</body>
+</html>

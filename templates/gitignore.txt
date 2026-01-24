@@ -1,0 +1,98 @@
+# LaTeX auxiliary files
+*.aux
+*.lof
+*.log
+*.lot
+*.fls
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+.*.lb
+
+# Bibliography auxiliary files
+*.bbl
+*.bcf
+*.blg
+*-blx.aux
+*-blx.bib
+*.run.xml
+
+# Build tool auxiliary files
+*.fdb_latexmk
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.pdfsync
+
+# Auxiliary and intermediate files from other packages
+*.nav
+*.snm
+*.vrb
+*.alg
+*.acn
+*.acr
+*.glg
+*.glo
+*.gls
+*.glsdefs
+*.lzo
+*.lzs
+*.nlg
+*.nlo
+*.nls
+*.slg
+*.slo
+*.sls
+*.tdo
+*.xdy
+
+# Listings
+*.lol
+
+# Index auxiliary files
+*.idx
+*.ilg
+*.ind
+*.ist
+
+# minted
+_minted*
+*.pyg
+
+# Asymptote
+*.asy
+
+# Beamer
+*.nav
+*.pre
+*.snm
+*.vrb
+
+# Temporary files
+*.tmp
+*.temp
+*.backup
+*~
+
+# Build directory
+build/
+out/
+output/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# texcraft cache
+.texcraft-cache.json
