@@ -307,11 +307,7 @@ impl<'a> AstBuilder<'a> {
         };
 
         // Parse optional arguments and required arguments
-        loop {
-            let next = match self.peek() {
-                Some(t) => t.clone(),
-                None => break,
-            };
+        while let Some(next) = self.peek().cloned() {
             match next.kind {
                 TokenKind::OpenBracket => {
                     self.advance();

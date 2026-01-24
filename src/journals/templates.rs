@@ -297,11 +297,8 @@ H4b & Treatment condition effect        & $\beta$ = 0.22**  & Supported \\
 }
 
 fn theoretical_model_template(style: &JournalStyle) -> String {
-    let color = if style.figure_style.allow_color {
-        "black"
-    } else {
-        "black"
-    };
+    let _ = style.figure_style.allow_color; // Reserved for future color support
+    let color = "black";
 
     format!(
         r#"% Theoretical Model Figure - {} Style
@@ -355,11 +352,8 @@ fn theoretical_model_template(style: &JournalStyle) -> String {
 }
 
 fn empirical_model_template(style: &JournalStyle) -> String {
-    let color = if style.figure_style.allow_color {
-        "black"
-    } else {
-        "black"
-    };
+    let _ = style.figure_style.allow_color; // Reserved for future color support
+    let color = "black";
 
     format!(
         r#"% Empirical Model Figure - {} Style
@@ -580,11 +574,8 @@ fn scatter_plot_template(style: &JournalStyle) -> String {
 }
 
 fn mediation_model_template(style: &JournalStyle) -> String {
-    let color = if style.figure_style.allow_color {
-        "black"
-    } else {
-        "black"
-    };
+    let _ = style.figure_style.allow_color; // Reserved for future color support
+    let color = "black";
 
     format!(
         r#"% Mediation Model Figure - {} Style
