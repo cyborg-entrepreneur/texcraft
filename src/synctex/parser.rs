@@ -17,9 +17,7 @@ pub fn parse_synctex_file(path: &Path) -> Result<SynctexDb> {
         .with_context(|| format!("Failed to open synctex file: {}", path.display()))?;
 
     // Check if it's gzipped
-    let is_gzipped = path.extension()
-        .map(|e| e == "gz")
-        .unwrap_or(false);
+    let is_gzipped = path.extension().map(|e| e == "gz").unwrap_or(false);
 
     let reader: Box<dyn BufRead> = if is_gzipped {
         Box::new(BufReader::new(GzDecoder::new(file)))
@@ -129,19 +127,25 @@ fn parse_synctex_content(reader: impl BufRead) -> Result<SynctexDb> {
             }
             Some('g') => {
                 // Glue: g<file>,<line>,<column>:<x>,<y>
-                if let Some(record) = parse_simple_record(&line[1..], RecordKind::Glue, current_page) {
+                if let Some(record) =
+                    parse_simple_record(&line[1..], RecordKind::Glue, current_page)
+                {
                     db.records.push(record);
                 }
             }
             Some('$') => {
                 // Math: $<file>,<line>,<column>:<x>,<y>
-                if let Some(record) = parse_simple_record(&line[1..], RecordKind::Math, current_page) {
+                if let Some(record) =
+                    parse_simple_record(&line[1..], RecordKind::Math, current_page)
+                {
                     db.records.push(record);
                 }
             }
             Some('x') => {
                 // Current position: x<file>,<line>,<column>:<x>,<y>
-                if let Some(record) = parse_simple_record(&line[1..], RecordKind::Current, current_page) {
+                if let Some(record) =
+                    parse_simple_record(&line[1..], RecordKind::Current, current_page)
+                {
                     db.records.push(record);
                 }
             }

@@ -1,5 +1,7 @@
 //! Template implementations for statistical tables
 
+#![allow(dead_code)]
+
 use super::AnalysisType;
 use crate::journals::Journal;
 use std::collections::HashMap;
@@ -46,7 +48,11 @@ impl TemplateValues {
 /// Get a template for the given analysis type
 pub fn get_template(analysis: AnalysisType, journal: Option<Journal>) -> String {
     let decimal_places = journal
-        .map(|j| crate::journals::JournalStyle::for_journal(j).table_style.decimal_places)
+        .map(|j| {
+            crate::journals::JournalStyle::for_journal(j)
+                .table_style
+                .decimal_places
+        })
         .unwrap_or(2);
 
     match analysis {
@@ -130,7 +136,8 @@ pub fn fill_template(
 }
 
 fn descriptive_template(dp: u8) -> String {
-    format!(r#"% Descriptive Statistics Table
+    format!(
+        r#"% Descriptive Statistics Table
 % Required packages: booktabs, threeparttable
 
 \begin{{table}}[htbp]
@@ -154,11 +161,14 @@ Variable 3       & 248 & 3.89 & 1.15 & 1.00 & 7.00 \\
 \item \textit{{Note.}} {{NOTES}}
 \end{{tablenotes}}
 \end{{threeparttable}}
-\end{{table}}"#, dp = dp)
+\end{{table}}"#,
+        dp = dp
+    )
 }
 
 fn correlation_template(dp: u8) -> String {
-    format!(r#"% Correlation Matrix
+    format!(
+        r#"% Correlation Matrix
 % Required packages: booktabs, threeparttable
 
 \begin{{table}}[htbp]
@@ -188,7 +198,9 @@ SD                & 1.{dp:0>2}   & 0.98   & 1.15   & 1.03   & 0.89   & 1.12 \\
 \item * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{{tablenotes}}
 \end{{threeparttable}}
-\end{{table}}"#, dp = dp)
+\end{{table}}"#,
+        dp = dp
+    )
 }
 
 fn ttest_template(_dp: u8) -> String {
@@ -218,7 +230,8 @@ Outcome 3 & 5.12 & 1.34 & 4.45 & 1.28 & 3.56 & 198 & <.001 & 0.51 \\
 \item \textit{Note.} Group 1 $n$ = 100; Group 2 $n$ = 100. $d$ = Cohen's $d$ effect size. {NOTES}
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn anova_template(_dp: u8) -> String {
@@ -248,7 +261,8 @@ Total            & 2580.23 & 251 &        &       &       &     \\
 \item \textit{Note.} $N$ = 252. $\eta^2$ = eta-squared effect size. {NOTES}
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn regression_template(_dp: u8) -> String {
@@ -374,7 +388,8 @@ Variable & $B$ & $SE$ & Wald & $p$ & OR & 95\% CI \\
 \item * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn multilevel_template(_dp: u8) -> String {
@@ -475,7 +490,8 @@ Factor 3 & Item 8 & .77*** & .04 & .59 \\
 \item *** $p$ < .001.
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn sem_template(_dp: u8) -> String {
@@ -641,7 +657,8 @@ Total & 108 & 100 & 74 & 282 \\
 \item \textit{Note.} $N$ = 282. Expected frequencies in parentheses. {NOTES}
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn reliability_template(_dp: u8) -> String {
@@ -683,7 +700,8 @@ Scale / Item & Items & $M$ & $SD$ & $\alpha$ & $\alpha$ if deleted \\
 \item \textit{Note.} $N$ = 250. $\alpha$ = Cronbach's alpha. {NOTES}
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 // ============================================================================
@@ -725,7 +743,8 @@ Pseudo $R^2$        & \multicolumn{4}{c}{.08} \\
 \item * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn multinomial_template(_dp: u8) -> String {
@@ -760,7 +779,8 @@ Pseudo $R^2$ & \multicolumn{6}{c}{.11} \\
 \item * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn poisson_template(_dp: u8) -> String {
@@ -793,7 +813,8 @@ Pseudo $R^2$   & \multicolumn{4}{c}{.12} \\
 \item * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn negbin_template(_dp: u8) -> String {
@@ -899,7 +920,8 @@ Uncensored     & \multicolumn{3}{c}{375 obs} \\
 \item * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn fractional_logit_template(_dp: u8) -> String {
@@ -968,7 +990,8 @@ Pseudo $R^2$ & .04   & .06    & .08     & .07     & .05     \\
 \item * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 // ============================================================================
@@ -1015,7 +1038,8 @@ Observations                    & 750     & 750     & 600 \\
 \item * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn random_effects_template(_dp: u8) -> String {
@@ -1549,7 +1573,8 @@ Overall        & 500 (145) & .89 & .78 & .68 & .52 & 4.2 \\
 \item \textit{Note.} Standard errors in parentheses. Median = median survival time in years. {NOTES}
 \end{tablenotes}
 \end{threeparttable}
-\end{table}"#.to_string()
+\end{table}"#
+        .to_string()
 }
 
 fn parametric_survival_template(_dp: u8) -> String {
@@ -1863,9 +1888,19 @@ mod tests {
     fn test_all_templates_generate() {
         for analysis in AnalysisType::all() {
             let template = get_template(analysis, None);
-            assert!(!template.is_empty(), "Template for {:?} should not be empty", analysis);
-            assert!(template.contains("\\begin{table}"), "Template should contain table environment");
-            assert!(template.contains("\\end{table}"), "Template should be complete");
+            assert!(
+                !template.is_empty(),
+                "Template for {:?} should not be empty",
+                analysis
+            );
+            assert!(
+                template.contains("\\begin{table}"),
+                "Template should contain table environment"
+            );
+            assert!(
+                template.contains("\\end{table}"),
+                "Template should be complete"
+            );
         }
     }
 

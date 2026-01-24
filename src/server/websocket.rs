@@ -22,7 +22,11 @@ pub enum WsMessage {
     /// Build completed
     BuildComplete { duration_ms: u64 },
     /// Navigate to source location (synctex)
-    SyncToSource { file: String, line: usize, column: usize },
+    SyncToSource {
+        file: String,
+        line: usize,
+        column: usize,
+    },
     /// Navigate to PDF location (synctex)
     SyncToPdf { page: usize, x: f64, y: f64 },
 }

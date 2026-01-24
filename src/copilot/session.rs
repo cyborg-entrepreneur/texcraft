@@ -4,9 +4,11 @@ use anyhow::{Context, Result};
 use colored::Colorize;
 use std::io::{self, Write};
 
-use super::{CopilotConfig, CopilotRequest, CopilotResponse};
 use super::api::{ClaudeClient, Message, Role, StreamChunk};
-use super::prompt::{build_system_prompt, build_user_prompt, build_refinement_prompt, build_explain_prompt};
+use super::prompt::{
+    build_explain_prompt, build_refinement_prompt, build_system_prompt, build_user_prompt,
+};
+use super::{CopilotConfig, CopilotRequest, CopilotResponse};
 
 /// An interactive copilot session
 pub struct CopilotSession {
@@ -20,11 +22,7 @@ impl CopilotSession {
     /// Create a new copilot session
     pub fn new(config: CopilotConfig) -> Result<Self> {
         let api_key = config.get_api_key()?;
-        let client = ClaudeClient::new(
-            api_key,
-            config.model.clone(),
-            config.max_tokens,
-        )?;
+        let client = ClaudeClient::new(api_key, config.model.clone(), config.max_tokens)?;
 
         Ok(Self {
             client,
@@ -40,12 +38,19 @@ impl CopilotSession {
         let user_prompt = build_user_prompt(request);
 
         // Add conversation history
-        let mut messages = request.history
+        let mut messages = request
+            .history
             .iter()
             .flat_map(|(user, assistant)| {
                 vec![
-                    Message { role: Role::User, content: user.clone() },
-                    Message { role: Role::Assistant, content: assistant.clone() },
+                    Message {
+                        role: Role::User,
+                        content: user.clone(),
+                    },
+                    Message {
+                        role: Role::Assistant,
+                        content: assistant.clone(),
+                    },
                 ]
             })
             .collect::<Vec<_>>();
@@ -78,7 +83,9 @@ impl CopilotSession {
 
     /// Refine the previous output based on feedback
     pub async fn refine(&mut self, feedback: &str) -> Result<CopilotResponse> {
-        let previous_latex = self.last_latex.as_ref()
+        let previous_latex = self
+            .last_latex
+            .as_ref()
             .context("No previous output to refine")?;
 
         let system = build_system_prompt(self.config.journal);
@@ -92,7 +99,9 @@ impl CopilotSession {
         let response_text = if self.config.stream {
             self.stream_response(&system, self.messages.clone()).await?
         } else {
-            self.client.send_message(&system, self.messages.clone()).await?
+            self.client
+                .send_message(&system, self.messages.clone())
+                .await?
         };
 
         self.messages.push(Message {
@@ -188,10 +197,22 @@ impl CopilotSession {
 
         println!();
         println!("{}", "Commands:".dimmed());
-        println!("  {}  - Process statistical output", "/process <file or paste>".green());
-        println!("  {}  - Refine the last output", "/refine <feedback>".green());
-        println!("  {}  - Explain output without LaTeX", "/explain <file or paste>".green());
-        println!("  {}  - Save last LaTeX to file", "/save <filename>".green());
+        println!(
+            "  {}  - Process statistical output",
+            "/process <file or paste>".green()
+        );
+        println!(
+            "  {}  - Refine the last output",
+            "/refine <feedback>".green()
+        );
+        println!(
+            "  {}  - Explain output without LaTeX",
+            "/explain <file or paste>".green()
+        );
+        println!(
+            "  {}  - Save last LaTeX to file",
+            "/save <filename>".green()
+        );
         println!("  {}  - Clear conversation history", "/clear".green());
         println!("  {}  - Show this help", "/help".green());
         println!("  {}  - Exit", "/quit".green());
@@ -274,7 +295,10 @@ impl CopilotSession {
 
                 "/process" | "/p" => {
                     if args.is_empty() {
-                        println!("{}", "Please provide statistical output or a file path".yellow());
+                        println!(
+                            "{}",
+                            "Please provide statistical output or a file path".yellow()
+                        );
                     } else {
                         let content = self.resolve_input(args)?;
                         let request = CopilotRequest::new(content);
@@ -298,7 +322,10 @@ impl CopilotSession {
                     if args.is_empty() {
                         println!("{}", "Please provide feedback for refinement".yellow());
                     } else if self.last_latex.is_none() {
-                        println!("{}", "No previous output to refine. Use /process first.".yellow());
+                        println!(
+                            "{}",
+                            "No previous output to refine. Use /process first.".yellow()
+                        );
                     } else {
                         println!("\n{}", "Refining...".dimmed());
                         println!();
@@ -318,7 +345,10 @@ impl CopilotSession {
 
                 "/explain" | "/e" => {
                     if args.is_empty() {
-                        println!("{}", "Please provide statistical output to explain".yellow());
+                        println!(
+                            "{}",
+                            "Please provide statistical output to explain".yellow()
+                        );
                     } else {
                         let content = self.resolve_input(args)?;
                         println!("\n{}", "Analyzing...".dimmed());
@@ -446,8 +476,7 @@ fn extract_code_block(text: &str, language: &str) -> Option<String> {
     };
 
     // Find start of code block
-    let start = text.find(start_marker)
-        .or_else(|| text.find(alt_start))?;
+    let start = text.find(start_marker).or_else(|| text.find(alt_start))?;
 
     let code_start = text[start..].find('\n')? + start + 1;
 
@@ -527,7 +556,7 @@ fn extract_suggestions(text: &str) -> Vec<String> {
 
             let line = line.trim();
             if line.starts_with('-') || line.starts_with('•') || line.starts_with('*') {
-                let suggestion = line.trim_start_matches(|c| c == '-' || c == '•' || c == '*' || c == ' ');
+                let suggestion = line.trim_start_matches(['-', '•', '*', ' ']);
                 if !suggestion.is_empty() {
                     suggestions.push(suggestion.to_string());
                 }
@@ -562,8 +591,14 @@ And that's it.
 
     #[test]
     fn test_detect_test_type() {
-        assert_eq!(detect_test_type("This is a regression analysis"), Some("Regression".to_string()));
-        assert_eq!(detect_test_type("Running ANOVA on the data"), Some("ANOVA".to_string()));
+        assert_eq!(
+            detect_test_type("This is a regression analysis"),
+            Some("Regression".to_string())
+        );
+        assert_eq!(
+            detect_test_type("Running ANOVA on the data"),
+            Some("ANOVA".to_string())
+        );
         assert_eq!(detect_test_type("Random text"), None);
     }
 }

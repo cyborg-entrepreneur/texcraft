@@ -3,6 +3,8 @@
 //! This module provides pre-built, journal-compliant templates for common
 //! statistical outputs. No AI required - just fill in your values.
 
+#![allow(dead_code)]
+
 pub mod templates;
 
 use crate::journals::Journal;
@@ -170,29 +172,54 @@ impl AnalysisType {
     /// Get category for grouping in display
     pub fn category(&self) -> &'static str {
         match self {
-            Self::Descriptive | Self::Correlation | Self::TTest |
-            Self::Anova | Self::Reliability | Self::ChiSquare => "Basic Analyses",
+            Self::Descriptive
+            | Self::Correlation
+            | Self::TTest
+            | Self::Anova
+            | Self::Reliability
+            | Self::ChiSquare => "Basic Analyses",
 
-            Self::Regression | Self::RegressionMulti | Self::Logistic |
-            Self::OrderedLogit | Self::Multinomial | Self::Poisson |
-            Self::NegativeBinomial | Self::ZeroInflated | Self::Tobit |
-            Self::FractionalLogit | Self::QuantileRegression => "Regression Models",
+            Self::Regression
+            | Self::RegressionMulti
+            | Self::Logistic
+            | Self::OrderedLogit
+            | Self::Multinomial
+            | Self::Poisson
+            | Self::NegativeBinomial
+            | Self::ZeroInflated
+            | Self::Tobit
+            | Self::FractionalLogit
+            | Self::QuantileRegression => "Regression Models",
 
-            Self::FixedEffects | Self::RandomEffects | Self::HausmanTest |
-            Self::DynamicGmm | Self::DiffInDiff | Self::Gee => "Panel Data / Longitudinal",
+            Self::FixedEffects
+            | Self::RandomEffects
+            | Self::HausmanTest
+            | Self::DynamicGmm
+            | Self::DiffInDiff
+            | Self::Gee => "Panel Data / Longitudinal",
 
-            Self::InstrumentalVariables | Self::HeckmanSelection |
-            Self::PropensityScore | Self::RegressionDiscontinuity |
-            Self::TreatmentEffects => "Causal Inference / Endogeneity",
+            Self::InstrumentalVariables
+            | Self::HeckmanSelection
+            | Self::PropensityScore
+            | Self::RegressionDiscontinuity
+            | Self::TreatmentEffects => "Causal Inference / Endogeneity",
 
-            Self::CoxHazard | Self::KaplanMeier | Self::ParametricSurvival |
-            Self::CompetingRisks | Self::DiscreteHazard => "Survival Analysis",
+            Self::CoxHazard
+            | Self::KaplanMeier
+            | Self::ParametricSurvival
+            | Self::CompetingRisks
+            | Self::DiscreteHazard => "Survival Analysis",
 
-            Self::Multilevel | Self::Cfa | Self::Sem | Self::Mediation |
-            Self::Moderation | Self::LatentClass => "Multilevel / SEM",
+            Self::Multilevel
+            | Self::Cfa
+            | Self::Sem
+            | Self::Mediation
+            | Self::Moderation
+            | Self::LatentClass => "Multilevel / SEM",
 
-            Self::MetaAnalysis | Self::RobustnessChecks |
-            Self::ModelComparison => "Meta-Analysis & Robustness",
+            Self::MetaAnalysis | Self::RobustnessChecks | Self::ModelComparison => {
+                "Meta-Analysis & Robustness"
+            }
         }
     }
 
@@ -336,15 +363,21 @@ impl AnalysisType {
             "did" | "diff-in-diff" | "difference-in-differences" => Some(Self::DiffInDiff),
             "gee" | "xtgee" => Some(Self::Gee),
             // Causal
-            "iv" | "2sls" | "instrumental" | "instrumental-variables" | "ivreg" => Some(Self::InstrumentalVariables),
-            "heckman" | "heckman-selection" | "selection" | "heckit" => Some(Self::HeckmanSelection),
+            "iv" | "2sls" | "instrumental" | "instrumental-variables" | "ivreg" => {
+                Some(Self::InstrumentalVariables)
+            }
+            "heckman" | "heckman-selection" | "selection" | "heckit" => {
+                Some(Self::HeckmanSelection)
+            }
             "psm" | "propensity" | "propensity-score" | "matching" => Some(Self::PropensityScore),
             "rdd" | "regression-discontinuity" | "rd" => Some(Self::RegressionDiscontinuity),
             "treatment" | "treatment-effects" | "ate" | "att" => Some(Self::TreatmentEffects),
             // Survival
             "cox" | "cox-hazard" | "proportional-hazards" | "stcox" => Some(Self::CoxHazard),
             "kaplan-meier" | "km" | "sts" => Some(Self::KaplanMeier),
-            "survival" | "parametric-survival" | "streg" | "weibull" => Some(Self::ParametricSurvival),
+            "survival" | "parametric-survival" | "streg" | "weibull" => {
+                Some(Self::ParametricSurvival)
+            }
             "competing-risks" | "competing" | "stcrreg" => Some(Self::CompetingRisks),
             "discrete-hazard" | "discrete-time" | "event-history" => Some(Self::DiscreteHazard),
             // Multilevel/SEM

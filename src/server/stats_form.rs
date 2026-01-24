@@ -10,7 +10,6 @@ use axum::{
 };
 use colored::Colorize;
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
 use tower_http::cors::CorsLayer;
 
 use crate::copilot;
@@ -205,8 +204,11 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     let lower = content.to_lowercase();
 
     // Survival analysis
-    if lower.contains("cox proportional") || lower.contains("stcox") ||
-       lower.contains("hazard ratio") || lower.contains("proportional hazards") {
+    if lower.contains("cox proportional")
+        || lower.contains("stcox")
+        || lower.contains("hazard ratio")
+        || lower.contains("proportional hazards")
+    {
         return Some(AnalysisType::CoxHazard);
     }
     if lower.contains("kaplan-meier") || lower.contains("kaplan meier") {
@@ -214,8 +216,11 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     }
 
     // Panel data
-    if lower.contains("arellano-bond") || lower.contains("xtabond") ||
-       lower.contains("system gmm") || lower.contains("difference gmm") {
+    if lower.contains("arellano-bond")
+        || lower.contains("xtabond")
+        || lower.contains("system gmm")
+        || lower.contains("difference gmm")
+    {
         return Some(AnalysisType::DynamicGmm);
     }
     if lower.contains("fixed effects") || lower.contains("xtreg, fe") {
@@ -229,7 +234,8 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     }
 
     // Causal inference
-    if lower.contains("instrumental variable") || lower.contains("2sls") || lower.contains("ivreg") {
+    if lower.contains("instrumental variable") || lower.contains("2sls") || lower.contains("ivreg")
+    {
         return Some(AnalysisType::InstrumentalVariables);
     }
     if lower.contains("heckman") || lower.contains("selection model") {
@@ -288,8 +294,12 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     }
 
     // Generic regression
-    if lower.contains("regression") || lower.contains("regress") ||
-       lower.contains("coef") || lower.contains("r-squared") || lower.contains("r²") {
+    if lower.contains("regression")
+        || lower.contains("regress")
+        || lower.contains("coef")
+        || lower.contains("r-squared")
+        || lower.contains("r²")
+    {
         return Some(AnalysisType::Regression);
     }
 
@@ -302,24 +312,81 @@ fn suggest_analysis_types(content: &str) -> Vec<(AnalysisType, f32)> {
     let mut suggestions: Vec<(AnalysisType, f32)> = Vec::new();
 
     let patterns: &[(AnalysisType, &[&str], f32)] = &[
-        (AnalysisType::CoxHazard, &["hazard", "survival", "stcox", "cox"], 0.3),
-        (AnalysisType::DynamicGmm, &["gmm", "arellano", "xtabond"], 0.35),
-        (AnalysisType::InstrumentalVariables, &["2sls", "instrumental", "ivreg"], 0.3),
-        (AnalysisType::HeckmanSelection, &["heckman", "selection", "mills"], 0.35),
-        (AnalysisType::DiffInDiff, &["diff-in-diff", "did", "treatment", "post"], 0.25),
-        (AnalysisType::Sem, &["sem", "structural equation", "path", "lavaan"], 0.3),
-        (AnalysisType::Mediation, &["mediation", "indirect", "sobel"], 0.3),
-        (AnalysisType::Multilevel, &["multilevel", "mixed", "hlm", "random slope"], 0.25),
-        (AnalysisType::FixedEffects, &["fixed effect", "within", "xtreg"], 0.2),
-        (AnalysisType::RandomEffects, &["random effect", "between"], 0.2),
-        (AnalysisType::Logistic, &["logistic", "logit", "odds ratio"], 0.2),
-        (AnalysisType::Correlation, &["correlation", "corr", "pearson"], 0.2),
-        (AnalysisType::Regression, &["regression", "regress", "coefficient", "r-squared"], 0.15),
-        (AnalysisType::Descriptive, &["descriptive", "summary", "mean", "std"], 0.1),
+        (
+            AnalysisType::CoxHazard,
+            &["hazard", "survival", "stcox", "cox"],
+            0.3,
+        ),
+        (
+            AnalysisType::DynamicGmm,
+            &["gmm", "arellano", "xtabond"],
+            0.35,
+        ),
+        (
+            AnalysisType::InstrumentalVariables,
+            &["2sls", "instrumental", "ivreg"],
+            0.3,
+        ),
+        (
+            AnalysisType::HeckmanSelection,
+            &["heckman", "selection", "mills"],
+            0.35,
+        ),
+        (
+            AnalysisType::DiffInDiff,
+            &["diff-in-diff", "did", "treatment", "post"],
+            0.25,
+        ),
+        (
+            AnalysisType::Sem,
+            &["sem", "structural equation", "path", "lavaan"],
+            0.3,
+        ),
+        (
+            AnalysisType::Mediation,
+            &["mediation", "indirect", "sobel"],
+            0.3,
+        ),
+        (
+            AnalysisType::Multilevel,
+            &["multilevel", "mixed", "hlm", "random slope"],
+            0.25,
+        ),
+        (
+            AnalysisType::FixedEffects,
+            &["fixed effect", "within", "xtreg"],
+            0.2,
+        ),
+        (
+            AnalysisType::RandomEffects,
+            &["random effect", "between"],
+            0.2,
+        ),
+        (
+            AnalysisType::Logistic,
+            &["logistic", "logit", "odds ratio"],
+            0.2,
+        ),
+        (
+            AnalysisType::Correlation,
+            &["correlation", "corr", "pearson"],
+            0.2,
+        ),
+        (
+            AnalysisType::Regression,
+            &["regression", "regress", "coefficient", "r-squared"],
+            0.15,
+        ),
+        (
+            AnalysisType::Descriptive,
+            &["descriptive", "summary", "mean", "std"],
+            0.1,
+        ),
     ];
 
     for (analysis, keywords, weight) in patterns {
-        let score: f32 = keywords.iter()
+        let score: f32 = keywords
+            .iter()
             .filter(|kw| lower.contains(*kw))
             .map(|_| *weight)
             .sum();

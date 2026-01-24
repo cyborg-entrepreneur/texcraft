@@ -196,7 +196,11 @@ pub fn suggest_similar_command(typo: &str) -> Vec<String> {
         .collect();
 
     suggestions.sort_by_key(|(_, dist)| *dist);
-    suggestions.into_iter().take(3).map(|(cmd, _)| cmd).collect()
+    suggestions
+        .into_iter()
+        .take(3)
+        .map(|(cmd, _)| cmd)
+        .collect()
 }
 
 /// Calculate Levenshtein edit distance between two strings
@@ -216,11 +220,11 @@ fn levenshtein_distance(a: &str, b: &str) -> usize {
 
     let mut matrix = vec![vec![0usize; n + 1]; m + 1];
 
-    for i in 0..=m {
-        matrix[i][0] = i;
+    for (i, row) in matrix.iter_mut().enumerate() {
+        row[0] = i;
     }
-    for j in 0..=n {
-        matrix[0][j] = j;
+    for (j, val) in matrix[0].iter_mut().enumerate() {
+        *val = j;
     }
 
     for i in 1..=m {

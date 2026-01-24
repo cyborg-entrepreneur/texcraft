@@ -98,14 +98,31 @@ impl CompletionContext {
 
     /// Check if we're inside a cite/ref command
     pub fn is_cite_context(&self) -> bool {
-        let cite_cmds = ["\\cite{", "\\citep{", "\\citet{", "\\parencite{", "\\textcite{"];
-        cite_cmds.iter().any(|cmd| self.prefix.contains(cmd) && !self.prefix.ends_with('}'))
+        let cite_cmds = [
+            "\\cite{",
+            "\\citep{",
+            "\\citet{",
+            "\\parencite{",
+            "\\textcite{",
+        ];
+        cite_cmds
+            .iter()
+            .any(|cmd| self.prefix.contains(cmd) && !self.prefix.ends_with('}'))
     }
 
     /// Check if we're inside a ref command
     pub fn is_ref_context(&self) -> bool {
-        let ref_cmds = ["\\ref{", "\\eqref{", "\\pageref{", "\\autoref{", "\\cref{", "\\Cref{"];
-        ref_cmds.iter().any(|cmd| self.prefix.contains(cmd) && !self.prefix.ends_with('}'))
+        let ref_cmds = [
+            "\\ref{",
+            "\\eqref{",
+            "\\pageref{",
+            "\\autoref{",
+            "\\cref{",
+            "\\Cref{",
+        ];
+        ref_cmds
+            .iter()
+            .any(|cmd| self.prefix.contains(cmd) && !self.prefix.ends_with('}'))
     }
 
     /// Check if we're inside usepackage
@@ -121,7 +138,12 @@ impl CompletionContext {
 }
 
 /// Get completions at a position
-pub fn get_completions(content: &str, file: &Path, line: usize, col: usize) -> Result<Vec<CompletionItem>> {
+pub fn get_completions(
+    content: &str,
+    file: &Path,
+    line: usize,
+    col: usize,
+) -> Result<Vec<CompletionItem>> {
     let ctx = CompletionContext::from_position(content, line, col);
     let info = DocumentInfo::analyze(content);
     let mut completions = Vec::new();

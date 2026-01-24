@@ -3,6 +3,8 @@
 //! This module provides templates and formatting guidelines for tables, figures,
 //! charts, and graphs that match the style guides of major management journals.
 
+#![allow(clippy::upper_case_acronyms)]
+
 pub mod styles;
 pub mod templates;
 

@@ -83,11 +83,7 @@ pub async fn start_preview_server(
                     retry_count += 1;
                     eprintln!();
                     eprintln!("{}", "─".repeat(60).dimmed());
-                    eprintln!(
-                        "{} File watcher error: {}",
-                        "✗".red().bold(),
-                        e
-                    );
+                    eprintln!("{} File watcher error: {}", "✗".red().bold(), e);
 
                     if retry_count < MAX_RETRIES {
                         eprintln!(
@@ -235,15 +231,14 @@ async fn pdf_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     // All retries failed
     Response::builder()
         .status(StatusCode::NOT_FOUND)
-        .body(Body::from("PDF not found or still being generated. Build may have failed."))
+        .body(Body::from(
+            "PDF not found or still being generated. Build may have failed.",
+        ))
         .unwrap()
 }
 
 /// Handle WebSocket connection for live reload
-async fn ws_handler(
-    ws: WebSocketUpgrade,
-    State(state): State<Arc<AppState>>,
-) -> impl IntoResponse {
+async fn ws_handler(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -> impl IntoResponse {
     ws.on_upgrade(|socket| handle_socket(socket, state))
 }
 
@@ -254,7 +249,11 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
     // Task to send reload messages
     let send_task = tokio::spawn(async move {
         while reload_rx.recv().await.is_ok() {
-            if sender.send(Message::Text("reload".to_string())).await.is_err() {
+            if sender
+                .send(Message::Text("reload".to_string()))
+                .await
+                .is_err()
+            {
                 break;
             }
         }
@@ -328,7 +327,7 @@ async fn watch_files(
             match tokio::time::timeout(duration, rx.recv()).await {
                 Ok(Some(path)) => Some(path),
                 Ok(None) => break, // Channel closed
-                Err(_) => None, // Timeout - time to build
+                Err(_) => None,    // Timeout - time to build
             }
         } else {
             rx.recv().await
@@ -392,13 +391,8 @@ async fn build_document(state: &AppState) -> Result<()> {
 
     let output_dir = state.project_root.join(&state.config.build.output_dir);
 
-    let result = compiler::compile(
-        &state.input_file,
-        &output_dir,
-        engine,
-        &state.config.build,
-    )
-    .await?;
+    let result =
+        compiler::compile(&state.input_file, &output_dir, engine, &state.config.build).await?;
 
     if !result.success {
         anyhow::bail!("Compilation failed");

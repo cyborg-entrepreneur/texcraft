@@ -307,16 +307,13 @@ impl<'a> AstBuilder<'a> {
         };
 
         // Parse optional arguments and required arguments
-        loop {
-            let next = match self.peek() {
-                Some(t) => t.clone(),
-                None => break,
-            };
+        while let Some(next) = self.peek().cloned() {
             match next.kind {
                 TokenKind::OpenBracket => {
                     self.advance();
                     self.check_depth(depth + 1, &next)?;
-                    node.children.push(self.parse_optional_arg(&next, depth + 1)?);
+                    node.children
+                        .push(self.parse_optional_arg(&next, depth + 1)?);
                 }
                 TokenKind::OpenBrace => {
                     self.advance();
@@ -530,19 +527,31 @@ impl<'a> AstBuilder<'a> {
                         }
                     }
                     "\\title" => {
-                        if let Some(arg) = node.children.iter().find(|c| matches!(c.kind, NodeKind::Group)) {
+                        if let Some(arg) = node
+                            .children
+                            .iter()
+                            .find(|c| matches!(c.kind, NodeKind::Group))
+                        {
                             preamble.title = Some(self.extract_text(arg));
                             found_any = true;
                         }
                     }
                     "\\author" => {
-                        if let Some(arg) = node.children.iter().find(|c| matches!(c.kind, NodeKind::Group)) {
+                        if let Some(arg) = node
+                            .children
+                            .iter()
+                            .find(|c| matches!(c.kind, NodeKind::Group))
+                        {
                             preamble.author = Some(self.extract_text(arg));
                             found_any = true;
                         }
                     }
                     "\\date" => {
-                        if let Some(arg) = node.children.iter().find(|c| matches!(c.kind, NodeKind::Group)) {
+                        if let Some(arg) = node
+                            .children
+                            .iter()
+                            .find(|c| matches!(c.kind, NodeKind::Group))
+                        {
                             preamble.date = Some(self.extract_text(arg));
                             found_any = true;
                         }

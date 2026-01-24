@@ -115,20 +115,22 @@ impl SynctexDb {
             .context("Invalid tex file path")?;
 
         // Try .synctex.gz first (more common)
-        let synctex_gz = output_dir.as_ref().join(format!("{}.synctex.gz", stem.to_string_lossy()));
+        let synctex_gz = output_dir
+            .as_ref()
+            .join(format!("{}.synctex.gz", stem.to_string_lossy()));
         if synctex_gz.exists() {
             return Self::load(&synctex_gz);
         }
 
         // Try plain .synctex
-        let synctex = output_dir.as_ref().join(format!("{}.synctex", stem.to_string_lossy()));
+        let synctex = output_dir
+            .as_ref()
+            .join(format!("{}.synctex", stem.to_string_lossy()));
         if synctex.exists() {
             return Self::load(&synctex);
         }
 
-        anyhow::bail!(
-            "Synctex file not found. Make sure the document was compiled with -synctex=1"
-        )
+        anyhow::bail!("Synctex file not found. Make sure the document was compiled with -synctex=1")
     }
 
     /// Forward sync: find PDF location(s) for a source location
@@ -136,11 +138,12 @@ impl SynctexDb {
         let file_path = file.as_ref();
 
         // Find the file tag for this file
-        let file_tag = self.files.iter()
+        let file_tag = self
+            .files
+            .iter()
             .find(|(_, path)| {
                 // Try exact match or filename match
-                path.as_path() == file_path ||
-                path.file_name() == file_path.file_name()
+                path.as_path() == file_path || path.file_name() == file_path.file_name()
             })
             .map(|(tag, _)| *tag);
 
@@ -149,7 +152,9 @@ impl SynctexDb {
         };
 
         // Find records matching this file and line
-        let mut results: Vec<PdfLocation> = self.records.iter()
+        let mut results: Vec<PdfLocation> = self
+            .records
+            .iter()
             .filter(|r| r.file_tag == tag && r.line == line)
             .map(|r| PdfLocation {
                 page: r.page,
@@ -202,20 +207,17 @@ impl SynctexDb {
             }
         }
 
-        best_record.map(|r| {
-            SourceLocation {
-                file: self.files.get(&r.file_tag)
-                    .cloned()
-                    .unwrap_or_default(),
-                line: r.line,
-                column: r.column,
-            }
+        best_record.map(|r| SourceLocation {
+            file: self.files.get(&r.file_tag).cloned().unwrap_or_default(),
+            line: r.line,
+            column: r.column,
         })
     }
 
     /// Find the record with the nearest line number to the target
     fn find_nearest_line(&self, file_tag: u32, target_line: usize) -> Option<&SynctexRecord> {
-        self.records.iter()
+        self.records
+            .iter()
             .filter(|r| r.file_tag == file_tag)
             .min_by_key(|r| (r.line as isize - target_line as isize).unsigned_abs())
     }
@@ -227,10 +229,7 @@ impl SynctexDb {
 
     /// Get the number of pages
     pub fn page_count(&self) -> usize {
-        self.records.iter()
-            .map(|r| r.page)
-            .max()
-            .unwrap_or(0)
+        self.records.iter().map(|r| r.page).max().unwrap_or(0)
     }
 }
 

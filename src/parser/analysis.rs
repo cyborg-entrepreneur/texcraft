@@ -83,7 +83,10 @@ fn strip_verb_inline(content: &str) -> String {
             && chars[i + 4] == 'b'
         {
             // Check if followed by a delimiter (not alphanumeric or whitespace)
-            if i + 5 < chars.len() && !chars[i + 5].is_alphanumeric() && !chars[i + 5].is_whitespace() {
+            if i + 5 < chars.len()
+                && !chars[i + 5].is_alphanumeric()
+                && !chars[i + 5].is_whitespace()
+            {
                 let delimiter = chars[i + 5];
                 // Find the closing delimiter
                 let mut j = i + 6;

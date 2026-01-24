@@ -45,6 +45,7 @@ struct ContentBlock {
 
 /// Non-streaming API response
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 struct ApiResponse {
     content: Vec<ContentBlock>,
     stop_reason: Option<String>,
@@ -53,11 +54,15 @@ struct ApiResponse {
 /// Streaming event types
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type")]
+#[allow(dead_code)]
 enum StreamEvent {
     #[serde(rename = "message_start")]
     MessageStart { message: serde_json::Value },
     #[serde(rename = "content_block_start")]
-    ContentBlockStart { index: usize, content_block: serde_json::Value },
+    ContentBlockStart {
+        index: usize,
+        content_block: serde_json::Value,
+    },
     #[serde(rename = "content_block_delta")]
     ContentBlockDelta { index: usize, delta: Delta },
     #[serde(rename = "content_block_stop")]
@@ -111,11 +116,7 @@ impl ClaudeClient {
     }
 
     /// Send a message and get a complete response (non-streaming)
-    pub async fn send_message(
-        &self,
-        system: &str,
-        messages: Vec<Message>,
-    ) -> Result<String> {
+    pub async fn send_message(&self, system: &str, messages: Vec<Message>) -> Result<String> {
         let request = ApiRequest {
             model: self.model.clone(),
             max_tokens: self.max_tokens,
@@ -124,7 +125,8 @@ impl ClaudeClient {
             stream: false,
         };
 
-        let response = self.client
+        let response = self
+            .client
             .post(ANTHROPIC_API_URL)
             .header("x-api-key", &self.api_key)
             .header("anthropic-version", API_VERSION)
@@ -176,7 +178,8 @@ impl ClaudeClient {
             stream: true,
         };
 
-        let response = self.client
+        let response = self
+            .client
             .post(ANTHROPIC_API_URL)
             .header("x-api-key", &self.api_key)
             .header("anthropic-version", API_VERSION)
@@ -275,9 +278,10 @@ fn process_sse_event(event: &str) -> Option<StreamChunk> {
             }
         }
         StreamEvent::MessageStop => Some(StreamChunk::Done),
-        StreamEvent::Error { error } => {
-            Some(StreamChunk::Error(format!("{}: {}", error.error_type, error.message)))
-        }
+        StreamEvent::Error { error } => Some(StreamChunk::Error(format!(
+            "{}: {}",
+            error.error_type, error.message
+        ))),
         _ => None,
     }
 }

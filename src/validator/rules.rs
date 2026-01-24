@@ -177,8 +177,12 @@ pub fn check_references(content: &str, info: &DocumentInfo) -> Vec<Diagnostic> {
             if label_re.is_match(line) {
                 let col = line.find(&format!("\\label{{{}}}", label)).unwrap_or(0) + 1;
                 diagnostics.push(
-                    Diagnostic::info(format!("Label '{}' is never referenced", label), line_num + 1, col)
-                        .with_code("I001"),
+                    Diagnostic::info(
+                        format!("Label '{}' is never referenced", label),
+                        line_num + 1,
+                        col,
+                    )
+                    .with_code("I001"),
                 );
                 break;
             }
@@ -189,19 +193,19 @@ pub fn check_references(content: &str, info: &DocumentInfo) -> Vec<Diagnostic> {
 }
 
 /// Check for citation issues
-pub fn check_citations(content: &str, info: &DocumentInfo, tex_dir: Option<&std::path::Path>) -> Vec<Diagnostic> {
+pub fn check_citations(
+    content: &str,
+    info: &DocumentInfo,
+    tex_dir: Option<&std::path::Path>,
+) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
 
     // Check if citations exist but no bib file
     if !info.citations.is_empty() && info.bib_files.is_empty() {
         diagnostics.push(
-            Diagnostic::warning(
-                "Citations found but no bibliography file specified",
-                1,
-                1,
-            )
-            .with_code("W002")
-            .with_suggestion("Add \\bibliography{...} or \\addbibresource{...}"),
+            Diagnostic::warning("Citations found but no bibliography file specified", 1, 1)
+                .with_code("W002")
+                .with_suggestion("Add \\bibliography{...} or \\addbibresource{...}"),
         );
         return diagnostics;
     }
@@ -229,19 +233,19 @@ pub fn check_citations(content: &str, info: &DocumentInfo, tex_dir: Option<&std:
             }
         } else {
             diagnostics.push(
-                Diagnostic::warning(
-                    format!("Bibliography file '{}' not found", bib_name),
-                    1,
-                    1,
-                )
-                .with_code("W005")
-                .with_suggestion(format!("Create '{}' or update the bibliography path", bib_path.display())),
+                Diagnostic::warning(format!("Bibliography file '{}' not found", bib_name), 1, 1)
+                    .with_code("W005")
+                    .with_suggestion(format!(
+                        "Create '{}' or update the bibliography path",
+                        bib_path.display()
+                    )),
             );
         }
     }
 
     // Check each citation
-    let cite_re = Regex::new(r"\\(?:cite|citep|citet|parencite|textcite|autocite)\{([^}]+)\}").unwrap();
+    let cite_re =
+        Regex::new(r"\\(?:cite|citep|citet|parencite|textcite|autocite)\{([^}]+)\}").unwrap();
 
     for (line_num, line) in content.lines().enumerate() {
         let line_num = line_num + 1;
@@ -264,7 +268,9 @@ pub fn check_citations(content: &str, info: &DocumentInfo, tex_dir: Option<&std:
                             col,
                         )
                         .with_code("W006")
-                        .with_suggestion("Check the citation key or add the entry to your .bib file"),
+                        .with_suggestion(
+                            "Check the citation key or add the entry to your .bib file",
+                        ),
                     );
                 }
             }
@@ -348,7 +354,10 @@ pub fn check_packages(content: &str, info: &DocumentInfo) -> Vec<Diagnostic> {
         if info.packages.contains(&pkg1.to_string()) && info.packages.contains(&pkg2.to_string()) {
             diagnostics.push(
                 Diagnostic::warning(
-                    format!("Potentially conflicting packages: '{}' and '{}'", pkg1, pkg2),
+                    format!(
+                        "Potentially conflicting packages: '{}' and '{}'",
+                        pkg1, pkg2
+                    ),
                     1,
                     1,
                 )
@@ -407,9 +416,13 @@ pub fn check_style(content: &str) -> Vec<Diagnostic> {
         if DOUBLE_QUOTES.is_match(line) {
             if let Some(m) = DOUBLE_QUOTES.find(line) {
                 diagnostics.push(
-                    Diagnostic::info("Use LaTeX quotes (`` and '') instead of straight quotes", line_num, m.start() + 1)
-                        .with_code("S001")
-                        .with_suggestion("Replace \"...\" with ``...''"),
+                    Diagnostic::info(
+                        "Use LaTeX quotes (`` and '') instead of straight quotes",
+                        line_num,
+                        m.start() + 1,
+                    )
+                    .with_code("S001")
+                    .with_suggestion("Replace \"...\" with ``...''"),
                 );
             }
         }
@@ -418,9 +431,13 @@ pub fn check_style(content: &str) -> Vec<Diagnostic> {
         if TRIPLE_DOTS.is_match(line) && !line.contains(r"\ldots") && !line.contains(r"\dots") {
             if let Some(m) = TRIPLE_DOTS.find(line) {
                 diagnostics.push(
-                    Diagnostic::info("Use \\ldots or \\dots instead of ...", line_num, m.start() + 1)
-                        .with_code("S002")
-                        .with_suggestion("Replace ... with \\ldots"),
+                    Diagnostic::info(
+                        "Use \\ldots or \\dots instead of ...",
+                        line_num,
+                        m.start() + 1,
+                    )
+                    .with_code("S002")
+                    .with_suggestion("Replace ... with \\ldots"),
                 );
             }
         }
@@ -429,9 +446,13 @@ pub fn check_style(content: &str) -> Vec<Diagnostic> {
         if SPACE_BEFORE_CITE.is_match(line) {
             if let Some(m) = SPACE_BEFORE_CITE.find(line) {
                 diagnostics.push(
-                    Diagnostic::info("Consider using ~ before \\cite for non-breaking space", line_num, m.start() + 1)
-                        .with_code("S003")
-                        .with_suggestion("Replace ' \\cite' with '~\\cite'"),
+                    Diagnostic::info(
+                        "Consider using ~ before \\cite for non-breaking space",
+                        line_num,
+                        m.start() + 1,
+                    )
+                    .with_code("S003")
+                    .with_suggestion("Replace ' \\cite' with '~\\cite'"),
                 );
             }
         }
@@ -484,7 +505,9 @@ mod tests {
             world
         ";
         let diagnostics = check_syntax(content);
-        assert!(diagnostics.iter().any(|d| d.code == Some("E002".to_string())));
+        assert!(diagnostics
+            .iter()
+            .any(|d| d.code == Some("E002".to_string())));
     }
 
     #[test]
@@ -495,7 +518,9 @@ mod tests {
             \end{enumerate}
         ";
         let diagnostics = check_environments(content);
-        assert!(diagnostics.iter().any(|d| d.code == Some("E003".to_string())));
+        assert!(diagnostics
+            .iter()
+            .any(|d| d.code == Some("E003".to_string())));
     }
 
     #[test]
@@ -505,20 +530,26 @@ mod tests {
             Hello world
         ";
         let diagnostics = check_environments(content);
-        assert!(diagnostics.iter().any(|d| d.code == Some("E005".to_string())));
+        assert!(diagnostics
+            .iter()
+            .any(|d| d.code == Some("E005".to_string())));
     }
 
     #[test]
     fn test_style_straight_quotes() {
         let content = r#"This is "quoted" text."#;
         let diagnostics = check_style(content);
-        assert!(diagnostics.iter().any(|d| d.code == Some("S001".to_string())));
+        assert!(diagnostics
+            .iter()
+            .any(|d| d.code == Some("S001".to_string())));
     }
 
     #[test]
     fn test_style_triple_dots() {
         let content = "Wait for it...";
         let diagnostics = check_style(content);
-        assert!(diagnostics.iter().any(|d| d.code == Some("S002".to_string())));
+        assert!(diagnostics
+            .iter()
+            .any(|d| d.code == Some("S002".to_string())));
     }
 }

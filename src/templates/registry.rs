@@ -64,10 +64,7 @@ pub fn get_custom_template(name: &str) -> Result<TemplateContent> {
     // Read the template files
     let main_tex_path = template.path.join("main.tex");
     if !main_tex_path.exists() {
-        bail!(
-            "Template main.tex not found at {}",
-            main_tex_path.display()
-        );
+        bail!("Template main.tex not found at {}", main_tex_path.display());
     }
 
     let main_tex = std::fs::read_to_string(&main_tex_path)?;
@@ -106,7 +103,9 @@ pub fn get_custom_template(name: &str) -> Result<TemplateContent> {
 
 /// Add a custom template from a directory
 pub fn add_custom_template(path: &Path) -> Result<()> {
-    let path = path.canonicalize().context("Failed to resolve template path")?;
+    let path = path
+        .canonicalize()
+        .context("Failed to resolve template path")?;
 
     if !path.is_dir() {
         bail!("Template path must be a directory");
