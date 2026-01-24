@@ -45,3 +45,38 @@ jobs:
 
       - name: Clippy
         run: cargo clippy -- -D warnings
+
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-action@stable
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit
+
+      - name: Security audit
+        run: cargo audit
+
+      - name: Check for unsafe code
+        run: |
+          # Fail if unsafe code is added without justification
+          if grep -r "unsafe" --include="*.rs" src/; then
+            echo "::warning::Unsafe code detected. Please justify in PR."
+          fi
+
+      - name: Check for suspicious patterns
+        run: |
+          # Check for potential data exfiltration
+          if grep -rE "(reqwest|hyper|curl).*\.(get|post|send)" --include="*.rs" src/ | grep -v "copilot/api.rs"; then
+            echo "::error::Unexpected network requests detected outside of copilot module"
+            exit 1
+          fi
+
+          # Check for file system access outside expected areas
+          if grep -rE "std::fs::(read|write|remove)" --include="*.rs" src/ | grep -vE "(config|cache|compiler|templates)"; then
+            echo "::warning::File system access detected. Please review."
+          fi

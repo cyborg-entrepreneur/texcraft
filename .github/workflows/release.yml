@@ -45,6 +45,8 @@ jobs:
           cd target/${{ matrix.target }}/release
           tar -czvf ../../../${{ matrix.name }}.tar.gz texcraft
           cd ../../..
+          # Generate checksum
+          shasum -a 256 ${{ matrix.name }}.tar.gz > ${{ matrix.name }}.tar.gz.sha256
 
       - name: Package (Windows)
         if: runner.os == 'Windows'
@@ -52,29 +54,75 @@ jobs:
           cd target/${{ matrix.target }}/release
           7z a ../../../${{ matrix.name }}.zip texcraft.exe
           cd ../../..
+        shell: bash
+
+      - name: Generate checksum (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          certutil -hashfile ${{ matrix.name }}.zip SHA256 > ${{ matrix.name }}.zip.sha256
+        shell: cmd
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: ${{ matrix.name }}.*
+          path: |
+            ${{ matrix.name }}.*
 
   release:
     name: Create Release
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@v4
+
+      - name: Create checksums file
+        run: |
+          echo "# SHA256 Checksums" > CHECKSUMS.txt
+          echo "" >> CHECKSUMS.txt
+          echo "Verify your download by running:" >> CHECKSUMS.txt
+          echo "  shasum -a 256 -c CHECKSUMS.txt" >> CHECKSUMS.txt
+          echo "" >> CHECKSUMS.txt
+          cat *//*.sha256 >> CHECKSUMS.txt || true
 
       - name: Create Release
         uses: softprops/action-gh-release@v1
         with:
           files: |
             texcraft-linux-x86_64/*.tar.gz
+            texcraft-linux-x86_64/*.sha256
             texcraft-macos-x86_64/*.tar.gz
+            texcraft-macos-x86_64/*.sha256
             texcraft-macos-aarch64/*.tar.gz
+            texcraft-macos-aarch64/*.sha256
             texcraft-windows-x86_64/*.zip
+            texcraft-windows-x86_64/*.sha256
+            CHECKSUMS.txt
           generate_release_notes: true
+          body: |
+            ## Installation
+
+            Download the appropriate file for your system and follow the [installation instructions](https://github.com/cyborg-entrepreneur/texcraft#step-2-install-texcraft).
+
+            ## Verify Your Download
+
+            Each release includes SHA256 checksums. To verify:
+
+            ```bash
+            # Mac/Linux
+            shasum -a 256 -c texcraft-*.sha256
+
+            # Windows (PowerShell)
+            Get-FileHash texcraft-windows-x86_64.zip -Algorithm SHA256
+            ```
+
+            ## Security
+
+            - Only download from this official GitHub Releases page
+            - Verify checksums before installation
+            - Report any security concerns via [Security Policy](https://github.com/cyborg-entrepreneur/texcraft/security)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
