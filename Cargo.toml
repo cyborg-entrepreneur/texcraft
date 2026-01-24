@@ -25,7 +25,7 @@ tokio-tungstenite = "0.21"
 futures-util = "0.3"
 
 # File watching
-notify = "6"
+notify = "8"
 notify-debouncer-mini = "0.4"
 
 # Serialization
