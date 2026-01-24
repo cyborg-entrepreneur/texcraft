@@ -11,15 +11,17 @@ use crate::parser::analysis::DocumentInfo;
 /// Read a file with UTF-8 validation, replacing invalid bytes with replacement character.
 /// This handles BibTeX files that might be in Latin-1 or other legacy encodings.
 fn read_file_utf8_lossy(path: &Path) -> Result<String> {
-    let bytes = std::fs::read(path)
-        .with_context(|| format!("Failed to read file: {}", path.display()))?;
+    let bytes =
+        std::fs::read(path).with_context(|| format!("Failed to read file: {}", path.display()))?;
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 lazy_static! {
     static ref BIB_ENTRY: Regex = Regex::new(r"@(\w+)\s*\{\s*([^,\s]+)").unwrap();
-    static ref TITLE_FIELD: Regex = Regex::new(r#"(?i)title\s*=\s*[\{"]((?:[^\{}]|[\{][^\}]*[\}])+)[\}"]"#).unwrap();
-    static ref AUTHOR_FIELD: Regex = Regex::new(r#"(?i)author\s*=\s*[\{"]((?:[^\{}]|[\{][^\}]*[\}])+)[\}"]"#).unwrap();
+    static ref TITLE_FIELD: Regex =
+        Regex::new(r#"(?i)title\s*=\s*[\{"]((?:[^\{}]|[\{][^\}]*[\}])+)[\}"]"#).unwrap();
+    static ref AUTHOR_FIELD: Regex =
+        Regex::new(r#"(?i)author\s*=\s*[\{"]((?:[^\{}]|[\{][^\}]*[\}])+)[\}"]"#).unwrap();
     static ref YEAR_FIELD: Regex = Regex::new(r#"(?i)year\s*=\s*[\{"]*(\d{4})[\}"\s,]"#).unwrap();
 }
 
@@ -192,7 +194,12 @@ fn format_entry_detail(entry: &BibEntry) -> String {
             let first = author.split(" and ").next().unwrap_or(author);
             format!("{} et al.", first.split(',').next().unwrap_or(first).trim())
         } else {
-            author.split(',').next().unwrap_or(author).trim().to_string()
+            author
+                .split(',')
+                .next()
+                .unwrap_or(author)
+                .trim()
+                .to_string()
         };
         parts.push(short_author);
     }
@@ -236,7 +243,10 @@ mod tests {
         let entries = parse_bib_file(bib);
         assert_eq!(entries.len(), 1);
         assert_eq!(entries[0].key, "smith2020");
-        assert_eq!(entries[0].author, Some("Smith, John and Doe, Jane".to_string()));
+        assert_eq!(
+            entries[0].author,
+            Some("Smith, John and Doe, Jane".to_string())
+        );
         assert_eq!(entries[0].year, Some("2020".to_string()));
     }
 

@@ -89,7 +89,14 @@ impl<'a> Lexer<'a> {
         Some(ch)
     }
 
-    fn make_token(&self, kind: TokenKind, value: String, start_line: usize, start_col: usize, start_offset: usize) -> Token {
+    fn make_token(
+        &self,
+        kind: TokenKind,
+        value: String,
+        start_line: usize,
+        start_col: usize,
+        start_offset: usize,
+    ) -> Token {
         Token {
             kind,
             value,
@@ -112,7 +119,13 @@ impl<'a> Lexer<'a> {
         if let Some(&ch) = self.peek() {
             if !ch.is_ascii_alphabetic() && ch != '@' {
                 name.push(self.advance().unwrap());
-                return self.make_token(TokenKind::Command, name, start_line, start_col, start_offset);
+                return self.make_token(
+                    TokenKind::Command,
+                    name,
+                    start_line,
+                    start_col,
+                    start_offset,
+                );
             }
         }
 
@@ -148,7 +161,13 @@ impl<'a> Lexer<'a> {
             value.push(self.advance().unwrap());
         }
 
-        self.make_token(TokenKind::Comment, value, start_line, start_col, start_offset)
+        self.make_token(
+            TokenKind::Comment,
+            value,
+            start_line,
+            start_col,
+            start_offset,
+        )
     }
 
     fn scan_text(&mut self) -> Token {
@@ -160,7 +179,9 @@ impl<'a> Lexer<'a> {
 
         while let Some(&ch) = self.peek() {
             match ch {
-                '\\' | '{' | '}' | '[' | ']' | '$' | '%' | '&' | '#' | '_' | '^' | '~' | '\n' => break,
+                '\\' | '{' | '}' | '[' | ']' | '$' | '%' | '&' | '#' | '_' | '^' | '~' | '\n' => {
+                    break
+                }
                 ' ' | '\t' => {
                     if value.is_empty() {
                         // Start of whitespace
@@ -192,12 +213,24 @@ impl<'a> Lexer<'a> {
             }
         }
 
-        self.make_token(TokenKind::Whitespace, value, start_line, start_col, start_offset)
+        self.make_token(
+            TokenKind::Whitespace,
+            value,
+            start_line,
+            start_col,
+            start_offset,
+        )
     }
 
     fn next_token(&mut self) -> Token {
         if self.finished {
-            return self.make_token(TokenKind::Eof, String::new(), self.line, self.column, self.offset);
+            return self.make_token(
+                TokenKind::Eof,
+                String::new(),
+                self.line,
+                self.column,
+                self.offset,
+            );
         }
 
         let start_line = self.line;
@@ -207,25 +240,55 @@ impl<'a> Lexer<'a> {
         match self.peek() {
             None => {
                 self.finished = true;
-                self.make_token(TokenKind::Eof, String::new(), start_line, start_col, start_offset)
+                self.make_token(
+                    TokenKind::Eof,
+                    String::new(),
+                    start_line,
+                    start_col,
+                    start_offset,
+                )
             }
             Some(&ch) => match ch {
                 '\\' => self.scan_command(),
                 '{' => {
                     self.advance();
-                    self.make_token(TokenKind::OpenBrace, "{".to_string(), start_line, start_col, start_offset)
+                    self.make_token(
+                        TokenKind::OpenBrace,
+                        "{".to_string(),
+                        start_line,
+                        start_col,
+                        start_offset,
+                    )
                 }
                 '}' => {
                     self.advance();
-                    self.make_token(TokenKind::CloseBrace, "}".to_string(), start_line, start_col, start_offset)
+                    self.make_token(
+                        TokenKind::CloseBrace,
+                        "}".to_string(),
+                        start_line,
+                        start_col,
+                        start_offset,
+                    )
                 }
                 '[' => {
                     self.advance();
-                    self.make_token(TokenKind::OpenBracket, "[".to_string(), start_line, start_col, start_offset)
+                    self.make_token(
+                        TokenKind::OpenBracket,
+                        "[".to_string(),
+                        start_line,
+                        start_col,
+                        start_offset,
+                    )
                 }
                 ']' => {
                     self.advance();
-                    self.make_token(TokenKind::CloseBracket, "]".to_string(), start_line, start_col, start_offset)
+                    self.make_token(
+                        TokenKind::CloseBracket,
+                        "]".to_string(),
+                        start_line,
+                        start_col,
+                        start_offset,
+                    )
                 }
                 '$' => {
                     self.advance();
@@ -234,16 +297,34 @@ impl<'a> Lexer<'a> {
                         self.advance();
                         value.push('$');
                     }
-                    self.make_token(TokenKind::MathDelim, value, start_line, start_col, start_offset)
+                    self.make_token(
+                        TokenKind::MathDelim,
+                        value,
+                        start_line,
+                        start_col,
+                        start_offset,
+                    )
                 }
                 '%' => self.scan_comment(),
                 '\n' => {
                     self.advance();
-                    self.make_token(TokenKind::Newline, "\n".to_string(), start_line, start_col, start_offset)
+                    self.make_token(
+                        TokenKind::Newline,
+                        "\n".to_string(),
+                        start_line,
+                        start_col,
+                        start_offset,
+                    )
                 }
                 '&' | '#' | '_' | '^' | '~' => {
                     let ch = self.advance().unwrap();
-                    self.make_token(TokenKind::Special, ch.to_string(), start_line, start_col, start_offset)
+                    self.make_token(
+                        TokenKind::Special,
+                        ch.to_string(),
+                        start_line,
+                        start_col,
+                        start_offset,
+                    )
                 }
                 ' ' | '\t' => self.scan_whitespace(),
                 _ => self.scan_text(),
@@ -297,7 +378,10 @@ mod tests {
         let mut lexer = Lexer::new("$x^2$ and $$y^2$$");
         let tokens: Vec<Token> = lexer.collect();
 
-        let math_tokens: Vec<_> = tokens.iter().filter(|t| t.kind == TokenKind::MathDelim).collect();
+        let math_tokens: Vec<_> = tokens
+            .iter()
+            .filter(|t| t.kind == TokenKind::MathDelim)
+            .collect();
         assert_eq!(math_tokens.len(), 4);
         assert_eq!(math_tokens[0].value, "$");
         assert_eq!(math_tokens[2].value, "$$");

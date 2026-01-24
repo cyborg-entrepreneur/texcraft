@@ -8,7 +8,11 @@ use std::path::PathBuf;
 
 #[derive(Parser)]
 #[command(name = "texcraft")]
-#[command(author, version, about = "A CLI-first LaTeX editing tool with live browser preview")]
+#[command(
+    author,
+    version,
+    about = "A CLI-first LaTeX editing tool with live browser preview"
+)]
 #[command(propagate_version = true)]
 pub struct Cli {
     #[command(subcommand)]

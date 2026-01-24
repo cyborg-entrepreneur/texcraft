@@ -98,7 +98,8 @@ pub fn get_preamble(journal: Journal) -> String {
         "\\usepackage[gray]{xcolor}"
     };
 
-    format!(r#"% Packages for {} style tables and figures
+    format!(
+        r#"% Packages for {} style tables and figures
 \usepackage{{booktabs}}       % Professional table formatting
 \usepackage{{array}}          % Extended table features
 \usepackage{{multirow}}       % Multi-row cells in tables
@@ -132,14 +133,23 @@ pub fn get_preamble(journal: Journal) -> String {
 "#,
         journal.full_name(),
         style.table_style.decimal_places,
-        if style.general_style.number_style == "american" { "," } else { "\\," }
+        if style.general_style.number_style == "american" {
+            ","
+        } else {
+            "\\,"
+        }
     )
 }
 
 fn descriptive_stats_template(style: &JournalStyle) -> String {
-    let table_num = if style.table_style.numbering == "roman" { "I" } else { "1" };
+    let table_num = if style.table_style.numbering == "roman" {
+        "I"
+    } else {
+        "1"
+    };
 
-    format!(r#"% Descriptive Statistics Table - {} Style
+    format!(
+        r#"% Descriptive Statistics Table - {} Style
 % Place at end of manuscript. Insert marker in text: "Insert Table {} about here"
 
 \begin{{table}}[htbp]
@@ -164,11 +174,15 @@ Variable 5 & 3.21 & 1.12 & 1.00 & 6.00 & 249 \\
 \end{{tablenotes}}
 \end{{threeparttable}}
 \end{{table}}
-"#, style.journal.full_name(), table_num)
+"#,
+        style.journal.full_name(),
+        table_num
+    )
 }
 
 fn correlation_matrix_template(style: &JournalStyle) -> String {
-    format!(r#"% Correlation Matrix - {} Style
+    format!(
+        r#"% Correlation Matrix - {} Style
 % Correlations in lower-left triangle per {} guidelines
 
 \begin{{table}}[htbp]
@@ -195,11 +209,15 @@ Variable & {{Mean}} & {{SD}} & {{1}} & {{2}} & {{3}} & {{4}} & {{5}} & {{6}} \\
 \end{{tablenotes}}
 \end{{threeparttable}}
 \end{{table}}
-"#, style.journal.full_name(), style.journal.code().to_uppercase())
+"#,
+        style.journal.full_name(),
+        style.journal.code().to_uppercase()
+    )
 }
 
 fn regression_table_template(style: &JournalStyle) -> String {
-    format!(r#"% Regression Results Table - {} Style
+    format!(
+        r#"% Regression Results Table - {} Style
 % Report standardized coefficients with standard errors in parentheses
 
 \begin{{table}}[htbp]
@@ -241,11 +259,14 @@ $F$                      & 2.45       & 9.12***    & 8.45***    & 8.78***    \\
 \end{{tablenotes}}
 \end{{threeparttable}}
 \end{{table}}
-"#, style.journal.full_name())
+"#,
+        style.journal.full_name()
+    )
 }
 
 fn hypothesis_table_template(style: &JournalStyle) -> String {
-    format!(r#"% Hypothesis Results Summary - {} Style
+    format!(
+        r#"% Hypothesis Results Summary - {} Style
 
 \begin{{table}}[htbp]
 \centering
@@ -270,13 +291,20 @@ H4b & Treatment condition effect        & $\beta$ = 0.22**  & Supported \\
 \end{{tablenotes}}
 \end{{threeparttable}}
 \end{{table}}
-"#, style.journal.full_name())
+"#,
+        style.journal.full_name()
+    )
 }
 
 fn theoretical_model_template(style: &JournalStyle) -> String {
-    let color = if style.figure_style.allow_color { "black" } else { "black" };
+    let color = if style.figure_style.allow_color {
+        "black"
+    } else {
+        "black"
+    };
 
-    format!(r#"% Theoretical Model Figure - {} Style
+    format!(
+        r#"% Theoretical Model Figure - {} Style
 % Place at end of manuscript after tables
 
 \begin{{figure}}[htbp]
@@ -320,13 +348,21 @@ fn theoretical_model_template(style: &JournalStyle) -> String {
 \textit{{Note.}} Hypothesized relationships shown with expected direction of effects in parentheses.
 \end{{minipage}}
 \end{{figure}}
-"#, style.journal.full_name(), color = color)
+"#,
+        style.journal.full_name(),
+        color = color
+    )
 }
 
 fn empirical_model_template(style: &JournalStyle) -> String {
-    let color = if style.figure_style.allow_color { "black" } else { "black" };
+    let color = if style.figure_style.allow_color {
+        "black"
+    } else {
+        "black"
+    };
 
-    format!(r#"% Empirical Model Figure - {} Style
+    format!(
+        r#"% Empirical Model Figure - {} Style
 % Shows path coefficients from structural equation modeling
 
 \begin{{figure}}[htbp]
@@ -373,7 +409,10 @@ fn empirical_model_template(style: &JournalStyle) -> String {
 \textit{{Note.}} Standardized path coefficients shown. * $p$ < .05. ** $p$ < .01. *** $p$ < .001.
 \end{{minipage}}
 \end{{figure}}
-"#, style.journal.full_name(), color = color)
+"#,
+        style.journal.full_name(),
+        color = color
+    )
 }
 
 fn bar_chart_template(style: &JournalStyle) -> String {
@@ -383,7 +422,8 @@ fn bar_chart_template(style: &JournalStyle) -> String {
         "ybar, bar width=0.5cm, fill=black!40"
     };
 
-    format!(r#"% Bar Chart - {} Style
+    format!(
+        r#"% Bar Chart - {} Style
 
 \begin{{figure}}[htbp]
 \centering
@@ -422,7 +462,10 @@ fn bar_chart_template(style: &JournalStyle) -> String {
 \textit{{Note.}} Error bars represent standard errors. $N$ = 250.
 \end{{minipage}}
 \end{{figure}}
-"#, style.journal.full_name(), color_scheme = color_scheme)
+"#,
+        style.journal.full_name(),
+        color_scheme = color_scheme
+    )
 }
 
 fn line_graph_template(style: &JournalStyle) -> String {
@@ -432,7 +475,8 @@ fn line_graph_template(style: &JournalStyle) -> String {
         "mark=*, black, thick"
     };
 
-    format!(r#"% Line Graph - {} Style
+    format!(
+        r#"% Line Graph - {} Style
 
 \begin{{figure}}[htbp]
 \centering
@@ -476,7 +520,10 @@ fn line_graph_template(style: &JournalStyle) -> String {
 \textit{{Note.}} T1--T4 represent measurement occasions at baseline and 3, 6, and 12 months post-intervention.
 \end{{minipage}}
 \end{{figure}}
-"#, style.journal.full_name(), line_style = line_style)
+"#,
+        style.journal.full_name(),
+        line_style = line_style
+    )
 }
 
 fn scatter_plot_template(style: &JournalStyle) -> String {
@@ -486,7 +533,8 @@ fn scatter_plot_template(style: &JournalStyle) -> String {
         "only marks, mark=*, mark size=2pt, black!70"
     };
 
-    format!(r#"% Scatter Plot - {} Style
+    format!(
+        r#"% Scatter Plot - {} Style
 
 \begin{{figure}}[htbp]
 \centering
@@ -525,13 +573,21 @@ fn scatter_plot_template(style: &JournalStyle) -> String {
 \textit{{Note.}} $N$ = 250. Line represents best-fit linear regression. *** $p$ < .001.
 \end{{minipage}}
 \end{{figure}}
-"#, style.journal.full_name(), point_style = point_style)
+"#,
+        style.journal.full_name(),
+        point_style = point_style
+    )
 }
 
 fn mediation_model_template(style: &JournalStyle) -> String {
-    let color = if style.figure_style.allow_color { "black" } else { "black" };
+    let color = if style.figure_style.allow_color {
+        "black"
+    } else {
+        "black"
+    };
 
-    format!(r#"% Mediation Model Figure - {} Style
+    format!(
+        r#"% Mediation Model Figure - {} Style
 % Shows direct and indirect effects
 
 \begin{{figure}}[htbp]
@@ -581,17 +637,24 @@ fn mediation_model_template(style: &JournalStyle) -> String {
 \textit{{Note.}} Unstandardized coefficients shown. Indirect effect tested using bootstrapping (10,000 samples). 95\% CI [.08, .24]. ns = not significant. ** $p$ < .01. *** $p$ < .001.
 \end{{minipage}}
 \end{{figure}}
-"#, style.journal.full_name(), color = color)
+"#,
+        style.journal.full_name(),
+        color = color
+    )
 }
 
 fn moderation_plot_template(style: &JournalStyle) -> String {
     let (high_style, low_style) = if style.figure_style.allow_color {
         ("mark=*, blue, thick", "mark=square*, red, thick, dashed")
     } else {
-        ("mark=*, black, thick", "mark=square*, black!50, thick, dashed")
+        (
+            "mark=*, black, thick",
+            "mark=square*, black!50, thick, dashed",
+        )
     };
 
-    format!(r#"% Moderation Plot - {} Style
+    format!(
+        r#"% Moderation Plot - {} Style
 % Simple slopes analysis visualization
 
 \begin{{figure}}[htbp]
@@ -635,7 +698,11 @@ fn moderation_plot_template(style: &JournalStyle) -> String {
 \textit{{Note.}} Simple slopes: High moderator: $b$ = 0.50, $p$ < .001; Low moderator: $b$ = 0.18, $p$ = .12 (ns).
 \end{{minipage}}
 \end{{figure}}
-"#, style.journal.full_name(), high_style = high_style, low_style = low_style)
+"#,
+        style.journal.full_name(),
+        high_style = high_style,
+        low_style = low_style
+    )
 }
 
 fn interaction_plot_template(style: &JournalStyle) -> String {
@@ -645,7 +712,8 @@ fn interaction_plot_template(style: &JournalStyle) -> String {
         ("black!70", "black!30")
     };
 
-    format!(r#"% Interaction Plot - {} Style
+    format!(
+        r#"% Interaction Plot - {} Style
 % 2x2 factorial design visualization
 
 \begin{{figure}}[htbp]
@@ -690,7 +758,11 @@ fn interaction_plot_template(style: &JournalStyle) -> String {
 \textit{{Note.}} Error bars omitted for clarity. Main effect of Factor A: $F$(1, 246) = 12.45, $p$ < .001. Main effect of Factor B: $F$(1, 246) = 8.32, $p$ < .01. Interaction: $F$(1, 246) = 15.67, $p$ < .001.
 \end{{minipage}}
 \end{{figure}}
-"#, style.journal.full_name(), color_0 = color_scheme.0, color_1 = color_scheme.1)
+"#,
+        style.journal.full_name(),
+        color_0 = color_scheme.0,
+        color_1 = color_scheme.1
+    )
 }
 
 /// Generate a complete example document with all templates for a journal
@@ -698,7 +770,8 @@ pub fn generate_example_document(journal: Journal) -> String {
     let preamble = get_preamble(journal);
     let style = JournalStyle::for_journal(journal);
 
-    format!(r#"\documentclass[12pt]{{article}}
+    format!(
+        r#"\documentclass[12pt]{{article}}
 
 {preamble}
 

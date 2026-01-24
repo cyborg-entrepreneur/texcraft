@@ -196,7 +196,11 @@ pub fn suggest_similar_command(typo: &str) -> Vec<String> {
         .collect();
 
     suggestions.sort_by_key(|(_, dist)| *dist);
-    suggestions.into_iter().take(3).map(|(cmd, _)| cmd).collect()
+    suggestions
+        .into_iter()
+        .take(3)
+        .map(|(cmd, _)| cmd)
+        .collect()
 }
 
 /// Calculate Levenshtein edit distance between two strings

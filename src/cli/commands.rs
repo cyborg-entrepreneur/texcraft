@@ -5,7 +5,10 @@ use colored::Colorize;
 use std::path::PathBuf;
 
 use super::config::Config;
-use super::{ChartType, CopilotAction, CopilotOutputType, EngineArg, ExportFormat, FigureType, JournalAction, StatsAction, TableType, TemplateAction};
+use super::{
+    ChartType, CopilotAction, CopilotOutputType, EngineArg, ExportFormat, FigureType,
+    JournalAction, StatsAction, TableType, TemplateAction,
+};
 use crate::compiler::{self, Engine};
 use crate::completion;
 use crate::copilot::{self, CopilotConfig, CopilotRequest, CopilotSession, OutputType};
@@ -33,8 +36,12 @@ pub async fn init(template: String, name: Option<String>) -> Result<()> {
     }
 
     // Get the template
-    let template_content = templates::get_template(&template)
-        .ok_or_else(|| anyhow!("Template '{}' not found. Use 'texcraft templates list' to see available templates.", template))?;
+    let template_content = templates::get_template(&template).ok_or_else(|| {
+        anyhow!(
+            "Template '{}' not found. Use 'texcraft templates list' to see available templates.",
+            template
+        )
+    })?;
 
     // Create the project files
     println!(
@@ -87,7 +94,10 @@ pub async fn init(template: String, name: Option<String>) -> Result<()> {
     println!("Next steps:");
     println!("  {} texcraft build    # Build the document", "$".dimmed());
     println!("  {} texcraft watch    # Start live preview", "$".dimmed());
-    println!("  {} texcraft check    # Validate the document", "$".dimmed());
+    println!(
+        "  {} texcraft check    # Validate the document",
+        "$".dimmed()
+    );
 
     Ok(())
 }
@@ -143,8 +153,10 @@ pub async fn build(
             eprintln!("  - Ubuntu/Debian: sudo apt install texlive-full");
             eprintln!("  - Windows: Install MiKTeX or TeX Live");
         } else {
-            eprintln!("Available engines: {}",
-                available.iter()
+            eprintln!(
+                "Available engines: {}",
+                available
+                    .iter()
                     .map(|e| e.to_string())
                     .collect::<Vec<_>>()
                     .join(", ")
@@ -169,7 +181,15 @@ pub async fn build(
         // Use cache for incremental builds
         let mut cache = compiler::CompileCache::load(&output_dir).unwrap_or_default();
 
-        match compiler::compile_with_cache(&input_file, &output_dir, actual_engine, &config.build, &mut cache).await? {
+        match compiler::compile_with_cache(
+            &input_file,
+            &output_dir,
+            actual_engine,
+            &config.build,
+            &mut cache,
+        )
+        .await?
+        {
             Some(result) => result,
             None => {
                 // Cache hit - no recompilation needed
@@ -198,7 +218,8 @@ pub async fn build(
 
         if !result.warnings.is_empty() {
             println!();
-            println!("{} ({} warning{})",
+            println!(
+                "{} ({} warning{})",
                 "Warnings".yellow().bold(),
                 result.warnings.len(),
                 if result.warnings.len() == 1 { "" } else { "s" }
@@ -217,7 +238,8 @@ pub async fn build(
         }
     } else {
         println!();
-        println!("{} Build failed with {} error{}",
+        println!(
+            "{} Build failed with {} error{}",
             "✗".red().bold(),
             result.errors.len(),
             if result.errors.len() == 1 { "" } else { "s" }
@@ -246,11 +268,20 @@ pub async fn build(
         // Helpful hints based on common errors
         let all_errors = result.errors.join(" ");
         if all_errors.contains("Undefined control sequence") {
-            println!("{}", "Hint: Check for typos in command names or missing packages.".dimmed());
+            println!(
+                "{}",
+                "Hint: Check for typos in command names or missing packages.".dimmed()
+            );
         } else if all_errors.contains("File") && all_errors.contains("not found") {
-            println!("{}", "Hint: Check that all referenced files exist and paths are correct.".dimmed());
+            println!(
+                "{}",
+                "Hint: Check that all referenced files exist and paths are correct.".dimmed()
+            );
         } else if all_errors.contains("Missing") && all_errors.contains("inserted") {
-            println!("{}", "Hint: Check for unmatched braces, brackets, or dollar signs.".dimmed());
+            println!(
+                "{}",
+                "Hint: Check for unmatched braces, brackets, or dollar signs.".dimmed()
+            );
         }
 
         bail!("Compilation failed");
@@ -550,7 +581,10 @@ pub async fn journal(action: JournalAction) -> Result<()> {
             println!("{}", "Table Formatting:".bold());
             println!("  Decimal Places: {}", style.table_style.decimal_places);
             println!("  Numbering:      {}", style.table_style.numbering);
-            println!("  Correlation:    {} triangle", style.table_style.correlation_placement);
+            println!(
+                "  Correlation:    {} triangle",
+                style.table_style.correlation_placement
+            );
             println!("  Notes Style:    {}", style.table_style.notes_style);
             println!("  Significance:   {}", style.table_style.significance_style);
             println!();
@@ -558,15 +592,25 @@ pub async fn journal(action: JournalAction) -> Result<()> {
             println!("{}", "Figure Formatting:".bold());
             println!(
                 "  Color Allowed:  {}",
-                if style.figure_style.allow_color { "Yes (online), B&W (print)" } else { "No" }
+                if style.figure_style.allow_color {
+                    "Yes (online), B&W (print)"
+                } else {
+                    "No"
+                }
             );
             println!("  Format:         {}", style.figure_style.preferred_format);
-            println!("  Min Resolution: {} DPI", style.figure_style.min_resolution);
+            println!(
+                "  Min Resolution: {} DPI",
+                style.figure_style.min_resolution
+            );
             println!("  Line Weight:    {}", style.figure_style.line_weight);
             println!();
 
             println!("{}", "Manuscript Style:".bold());
-            println!("  Font:           {} {}pt", style.general_style.font, style.general_style.font_size);
+            println!(
+                "  Font:           {} {}pt",
+                style.general_style.font, style.general_style.font_size
+            );
             println!("  Spacing:        {}", style.general_style.line_spacing);
             println!("  Margins:        {}", style.general_style.margins);
             if style.general_style.page_limit > 0 {
@@ -574,10 +618,13 @@ pub async fn journal(action: JournalAction) -> Result<()> {
             }
         }
 
-        JournalAction::Table { journal: code, table_type, output } => {
-            let j = Journal::from_code(&code).ok_or_else(|| {
-                anyhow!("Unknown journal code '{}'", code)
-            })?;
+        JournalAction::Table {
+            journal: code,
+            table_type,
+            output,
+        } => {
+            let j = Journal::from_code(&code)
+                .ok_or_else(|| anyhow!("Unknown journal code '{}'", code))?;
 
             let template_type = match table_type {
                 TableType::Descriptive => journals::templates::TemplateType::DescriptiveStats,
@@ -602,10 +649,13 @@ pub async fn journal(action: JournalAction) -> Result<()> {
             }
         }
 
-        JournalAction::Figure { journal: code, figure_type, output } => {
-            let j = Journal::from_code(&code).ok_or_else(|| {
-                anyhow!("Unknown journal code '{}'", code)
-            })?;
+        JournalAction::Figure {
+            journal: code,
+            figure_type,
+            output,
+        } => {
+            let j = Journal::from_code(&code)
+                .ok_or_else(|| anyhow!("Unknown journal code '{}'", code))?;
 
             let template_type = match figure_type {
                 FigureType::Theoretical => journals::templates::TemplateType::TheoreticalModel,
@@ -630,10 +680,13 @@ pub async fn journal(action: JournalAction) -> Result<()> {
             }
         }
 
-        JournalAction::Chart { journal: code, chart_type, output } => {
-            let j = Journal::from_code(&code).ok_or_else(|| {
-                anyhow!("Unknown journal code '{}'", code)
-            })?;
+        JournalAction::Chart {
+            journal: code,
+            chart_type,
+            output,
+        } => {
+            let j = Journal::from_code(&code)
+                .ok_or_else(|| anyhow!("Unknown journal code '{}'", code))?;
 
             let template_type = match chart_type {
                 ChartType::Bar => journals::templates::TemplateType::BarChart,
@@ -658,10 +711,12 @@ pub async fn journal(action: JournalAction) -> Result<()> {
             }
         }
 
-        JournalAction::Example { journal: code, output } => {
-            let j = Journal::from_code(&code).ok_or_else(|| {
-                anyhow!("Unknown journal code '{}'", code)
-            })?;
+        JournalAction::Example {
+            journal: code,
+            output,
+        } => {
+            let j = Journal::from_code(&code)
+                .ok_or_else(|| anyhow!("Unknown journal code '{}'", code))?;
 
             let document = journals::templates::generate_example_document(j);
             std::fs::write(&output, &document)?;
@@ -683,16 +738,12 @@ pub async fn journal(action: JournalAction) -> Result<()> {
             println!("  • Moderation plot");
             println!("  • Bar chart");
             println!();
-            println!(
-                "{}",
-                "Compile with: texcraft build <output-file>".dimmed()
-            );
+            println!("{}", "Compile with: texcraft build <output-file>".dimmed());
         }
 
         JournalAction::Preamble { journal: code } => {
-            let j = Journal::from_code(&code).ok_or_else(|| {
-                anyhow!("Unknown journal code '{}'", code)
-            })?;
+            let j = Journal::from_code(&code)
+                .ok_or_else(|| anyhow!("Unknown journal code '{}'", code))?;
 
             let preamble = journals::templates::get_preamble(j);
             println!("{}", preamble);
@@ -745,11 +796,7 @@ pub async fn copilot(action: CopilotAction) -> Result<()> {
             // Detect source
             let detected_source = copilot::detect_source(&content);
             if let Some(source) = detected_source {
-                println!(
-                    "{} Detected: {}",
-                    "→".cyan(),
-                    source.green()
-                );
+                println!("{} Detected: {}", "→".cyan(), source.green());
             }
 
             // Build request
@@ -760,8 +807,7 @@ pub async fn copilot(action: CopilotAction) -> Result<()> {
                 CopilotOutputType::Auto => OutputType::Auto,
             };
 
-            let mut request = CopilotRequest::new(content)
-                .with_output_type(output_type_enum);
+            let mut request = CopilotRequest::new(content).with_output_type(output_type_enum);
 
             if let Some(source) = detected_source {
                 request = request.with_source(source);
@@ -874,31 +920,25 @@ pub async fn stats(action: StatsAction) -> Result<()> {
                     println!("  {:20} {}", "Code".dimmed(), "Analysis".dimmed());
                     println!("  {}", "─".repeat(50).dimmed());
                 }
-                println!(
-                    "  {:20} {}",
-                    analysis.code().green(),
-                    analysis.name()
-                );
+                println!("  {:20} {}", analysis.code().green(), analysis.name());
             }
 
             println!();
             println!("{}", "═".repeat(70).cyan());
             println!("{}", "Usage:".bold());
-            println!(
-                "  {} texcraft stats template regression",
-                "$".dimmed()
-            );
+            println!("  {} texcraft stats template regression", "$".dimmed());
             println!(
                 "  {} texcraft stats template cox -j amj -o survival_table.tex",
                 "$".dimmed()
             );
-            println!(
-                "  {} texcraft stats template did -j smj",
-                "$".dimmed()
-            );
+            println!("  {} texcraft stats template did -j smj", "$".dimmed());
         }
 
-        StatsAction::Template { analysis, journal, output } => {
+        StatsAction::Template {
+            analysis,
+            journal,
+            output,
+        } => {
             let analysis_type = AnalysisType::from_code(&analysis).ok_or_else(|| {
                 anyhow!(
                     "Unknown analysis type '{}'. Use 'texcraft stats list' to see available types.",
@@ -924,7 +964,10 @@ pub async fn stats(action: StatsAction) -> Result<()> {
                 );
                 println!();
                 println!("{}", "Next steps:".bold());
-                println!("  1. Open {} and fill in your values", output_path.display().to_string().green());
+                println!(
+                    "  1. Open {} and fill in your values",
+                    output_path.display().to_string().green()
+                );
                 println!("  2. Replace placeholder data with your results");
                 println!("  3. Run {} to validate", "texcraft check".cyan());
                 println!("  4. Run {} to compile", "texcraft build".cyan());
@@ -933,7 +976,12 @@ pub async fn stats(action: StatsAction) -> Result<()> {
             }
         }
 
-        StatsAction::Format { input, analysis, journal, output } => {
+        StatsAction::Format {
+            input,
+            analysis,
+            journal,
+            output,
+        } => {
             // Read the input file
             let content = std::fs::read_to_string(&input)
                 .with_context(|| format!("Failed to read file: {}", input.display()))?;
@@ -955,7 +1003,10 @@ pub async fn stats(action: StatsAction) -> Result<()> {
             // Parse analysis type if provided, otherwise try to detect
             let analysis_type = if let Some(code) = analysis {
                 Some(AnalysisType::from_code(&code).ok_or_else(|| {
-                    anyhow!("Unknown analysis type '{}'. Use 'texcraft stats list' to see types.", code)
+                    anyhow!(
+                        "Unknown analysis type '{}'. Use 'texcraft stats list' to see types.",
+                        code
+                    )
                 })?)
             } else {
                 detect_analysis_type(&content)
@@ -966,7 +1017,11 @@ pub async fn stats(action: StatsAction) -> Result<()> {
             println!();
 
             // Show file info
-            println!("{}: {}", "Input file".bold(), input.display().to_string().green());
+            println!(
+                "{}: {}",
+                "Input file".bold(),
+                input.display().to_string().green()
+            );
 
             // Show detected source
             if let Some(source) = detected_source {
@@ -979,7 +1034,11 @@ pub async fn stats(action: StatsAction) -> Result<()> {
             if let Some(analysis) = analysis_type {
                 println!("{}: {}", "Analysis type".bold(), analysis.name().green());
             } else {
-                println!("{}: {}", "Analysis type".bold(), "Could not auto-detect (specify with -a)".yellow());
+                println!(
+                    "{}: {}",
+                    "Analysis type".bold(),
+                    "Could not auto-detect (specify with -a)".yellow()
+                );
             }
 
             if let Some(j) = &journal {
@@ -998,7 +1057,10 @@ pub async fn stats(action: StatsAction) -> Result<()> {
                 println!("{:4} │ {}", (i + 1).to_string().dimmed(), line);
             }
             if lines.len() > max_lines {
-                println!("{}", format!("... ({} more lines)", lines.len() - max_lines).dimmed());
+                println!(
+                    "{}",
+                    format!("... ({} more lines)", lines.len() - max_lines).dimmed()
+                );
             }
 
             println!();
@@ -1043,7 +1105,11 @@ pub async fn stats(action: StatsAction) -> Result<()> {
                 let suggestions = suggest_analysis_types(&content);
                 if suggestions.is_empty() {
                     println!("  Could not determine analysis type. Try:");
-                    println!("    {} texcraft stats format {} -a regression", "$".dimmed(), input.display());
+                    println!(
+                        "    {} texcraft stats format {} -a regression",
+                        "$".dimmed(),
+                        input.display()
+                    );
                     println!("    {} texcraft stats list  # see all types", "$".dimmed());
                 } else {
                     for (analysis, confidence) in suggestions.iter().take(3) {
@@ -1075,9 +1141,8 @@ pub async fn stats(action: StatsAction) -> Result<()> {
 
         StatsAction::Guide { analysis } => {
             if let Some(code) = analysis {
-                let analysis_type = AnalysisType::from_code(&code).ok_or_else(|| {
-                    anyhow!("Unknown analysis type '{}'", code)
-                })?;
+                let analysis_type = AnalysisType::from_code(&code)
+                    .ok_or_else(|| anyhow!("Unknown analysis type '{}'", code))?;
 
                 println!("{}: {}", "Analysis".bold(), analysis_type.name().cyan());
                 println!();
@@ -1140,7 +1205,10 @@ pub async fn stats(action: StatsAction) -> Result<()> {
                 println!("  Generate templates from the command line.");
                 println!("  Edit the .tex file with your values.");
                 println!();
-                println!("  {} texcraft stats template regression -j amj -o table.tex", "$".dimmed());
+                println!(
+                    "  {} texcraft stats template regression -j amj -o table.tex",
+                    "$".dimmed()
+                );
                 println!("  {} texcraft stats format output.log -j amj", "$".dimmed());
                 println!();
 
@@ -1148,15 +1216,24 @@ pub async fn stats(action: StatsAction) -> Result<()> {
                 println!("  Works with Claude Code, Codex CLI, Copilot, Cursor, etc.");
                 println!("  Point the AI to your output file for formatting help.");
                 println!();
-                println!("  {} # In your AI terminal, reference your file:", "$".dimmed());
-                println!("  {} \"Format /path/to/stata_output.log as an AMJ table\"", "$".dimmed());
+                println!(
+                    "  {} # In your AI terminal, reference your file:",
+                    "$".dimmed()
+                );
+                println!(
+                    "  {} \"Format /path/to/stata_output.log as an AMJ table\"",
+                    "$".dimmed()
+                );
                 println!();
 
                 println!("{}", "Option 4: API Copilot".bold().green());
                 println!("  Direct API integration for automated formatting.");
                 println!("  Requires ANTHROPIC_API_KEY environment variable.");
                 println!();
-                println!("  {} texcraft copilot process -i output.txt -j amj", "$".dimmed());
+                println!(
+                    "  {} texcraft copilot process -i output.txt -j amj",
+                    "$".dimmed()
+                );
                 println!();
 
                 println!("{}", "─".repeat(60).dimmed());
@@ -1182,12 +1259,18 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     // Check for specific analysis patterns (ordered by specificity)
 
     // Survival analysis
-    if lower.contains("cox proportional") || lower.contains("stcox") ||
-       lower.contains("hazard ratio") || lower.contains("proportional hazards") {
+    if lower.contains("cox proportional")
+        || lower.contains("stcox")
+        || lower.contains("hazard ratio")
+        || lower.contains("proportional hazards")
+    {
         return Some(AnalysisType::CoxHazard);
     }
-    if lower.contains("kaplan-meier") || lower.contains("kaplan meier") ||
-       lower.contains("survival function") || lower.contains("sts graph") {
+    if lower.contains("kaplan-meier")
+        || lower.contains("kaplan meier")
+        || lower.contains("survival function")
+        || lower.contains("sts graph")
+    {
         return Some(AnalysisType::KaplanMeier);
     }
     if lower.contains("competing risk") || lower.contains("stcrreg") {
@@ -1195,12 +1278,17 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     }
 
     // Panel data
-    if lower.contains("arellano-bond") || lower.contains("xtabond") ||
-       lower.contains("system gmm") || lower.contains("difference gmm") {
+    if lower.contains("arellano-bond")
+        || lower.contains("xtabond")
+        || lower.contains("system gmm")
+        || lower.contains("difference gmm")
+    {
         return Some(AnalysisType::DynamicGmm);
     }
-    if lower.contains("fixed effects") || lower.contains("xtreg, fe") ||
-       (lower.contains("within") && lower.contains("panel")) {
+    if lower.contains("fixed effects")
+        || lower.contains("xtreg, fe")
+        || (lower.contains("within") && lower.contains("panel"))
+    {
         return Some(AnalysisType::FixedEffects);
     }
     if lower.contains("random effects") || lower.contains("xtreg, re") {
@@ -1209,22 +1297,33 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     if lower.contains("hausman test") || lower.contains("hausman specification") {
         return Some(AnalysisType::HausmanTest);
     }
-    if lower.contains("diff-in-diff") || lower.contains("difference-in-difference") ||
-       (lower.contains("treat") && lower.contains("post") && lower.contains("interaction")) {
+    if lower.contains("diff-in-diff")
+        || lower.contains("difference-in-difference")
+        || (lower.contains("treat") && lower.contains("post") && lower.contains("interaction"))
+    {
         return Some(AnalysisType::DiffInDiff);
     }
 
     // Causal inference
-    if lower.contains("instrumental variable") || lower.contains("2sls") ||
-       lower.contains("ivreg") || lower.contains("first stage") {
+    if lower.contains("instrumental variable")
+        || lower.contains("2sls")
+        || lower.contains("ivreg")
+        || lower.contains("first stage")
+    {
         return Some(AnalysisType::InstrumentalVariables);
     }
-    if lower.contains("heckman") || lower.contains("selection model") ||
-       lower.contains("mills ratio") || lower.contains("heckit") {
+    if lower.contains("heckman")
+        || lower.contains("selection model")
+        || lower.contains("mills ratio")
+        || lower.contains("heckit")
+    {
         return Some(AnalysisType::HeckmanSelection);
     }
-    if lower.contains("propensity score") || lower.contains("pscore") ||
-       lower.contains("teffects") || lower.contains("matching") {
+    if lower.contains("propensity score")
+        || lower.contains("pscore")
+        || lower.contains("teffects")
+        || lower.contains("matching")
+    {
         return Some(AnalysisType::PropensityScore);
     }
     if lower.contains("regression discontinuity") || lower.contains("rdrobust") {
@@ -1232,28 +1331,40 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     }
 
     // SEM / Multilevel
-    if lower.contains("structural equation") || lower.contains("sem") ||
-       lower.contains("gsem") || lower.contains("lavaan") {
+    if lower.contains("structural equation")
+        || lower.contains("sem")
+        || lower.contains("gsem")
+        || lower.contains("lavaan")
+    {
         return Some(AnalysisType::Sem);
     }
     if lower.contains("confirmatory factor") || lower.contains("cfa") {
         return Some(AnalysisType::Cfa);
     }
-    if lower.contains("mediation") || lower.contains("indirect effect") ||
-       lower.contains("sobel") || lower.contains("bootstrap") && lower.contains("mediator") {
+    if lower.contains("mediation")
+        || lower.contains("indirect effect")
+        || lower.contains("sobel")
+        || lower.contains("bootstrap") && lower.contains("mediator")
+    {
         return Some(AnalysisType::Mediation);
     }
     if lower.contains("moderation") || lower.contains("interaction") && lower.contains("plot") {
         return Some(AnalysisType::Moderation);
     }
-    if lower.contains("multilevel") || lower.contains("mixed") ||
-       lower.contains("hlm") || lower.contains("random slope") {
+    if lower.contains("multilevel")
+        || lower.contains("mixed")
+        || lower.contains("hlm")
+        || lower.contains("random slope")
+    {
         return Some(AnalysisType::Multilevel);
     }
 
     // Regression variants
-    if lower.contains("ordered logit") || lower.contains("ologit") ||
-       lower.contains("ordered probit") || lower.contains("oprobit") {
+    if lower.contains("ordered logit")
+        || lower.contains("ologit")
+        || lower.contains("ordered probit")
+        || lower.contains("oprobit")
+    {
         return Some(AnalysisType::OrderedLogit);
     }
     if lower.contains("multinomial") || lower.contains("mlogit") {
@@ -1274,8 +1385,11 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     if lower.contains("quantile regression") || lower.contains("qreg") {
         return Some(AnalysisType::QuantileRegression);
     }
-    if lower.contains("logistic") || lower.contains("logit") ||
-       lower.contains("odds ratio") || lower.contains("glm") && lower.contains("binomial") {
+    if lower.contains("logistic")
+        || lower.contains("logit")
+        || lower.contains("odds ratio")
+        || lower.contains("glm") && lower.contains("binomial")
+    {
         return Some(AnalysisType::Logistic);
     }
 
@@ -1283,31 +1397,48 @@ fn detect_analysis_type(content: &str) -> Option<AnalysisType> {
     if lower.contains("correlation") && (lower.contains("matrix") || lower.contains("table")) {
         return Some(AnalysisType::Correlation);
     }
-    if lower.contains("t-test") || lower.contains("ttest") ||
-       (lower.contains("group") && lower.contains("mean") && lower.contains("diff")) {
+    if lower.contains("t-test")
+        || lower.contains("ttest")
+        || (lower.contains("group") && lower.contains("mean") && lower.contains("diff"))
+    {
         return Some(AnalysisType::TTest);
     }
-    if lower.contains("anova") || lower.contains("analysis of variance") ||
-       lower.contains("f-test") && lower.contains("group") {
+    if lower.contains("anova")
+        || lower.contains("analysis of variance")
+        || lower.contains("f-test") && lower.contains("group")
+    {
         return Some(AnalysisType::Anova);
     }
-    if lower.contains("cronbach") || lower.contains("reliability") ||
-       lower.contains("alpha") && lower.contains("scale") {
+    if lower.contains("cronbach")
+        || lower.contains("reliability")
+        || lower.contains("alpha") && lower.contains("scale")
+    {
         return Some(AnalysisType::Reliability);
     }
-    if lower.contains("chi-square") || lower.contains("chi2") ||
-       lower.contains("contingency") || lower.contains("crosstab") {
+    if lower.contains("chi-square")
+        || lower.contains("chi2")
+        || lower.contains("contingency")
+        || lower.contains("crosstab")
+    {
         return Some(AnalysisType::ChiSquare);
     }
-    if lower.contains("descriptive") || lower.contains("summarize") ||
-       (lower.contains("mean") && lower.contains("std") && lower.contains("min") && lower.contains("max")) {
+    if lower.contains("descriptive")
+        || lower.contains("summarize")
+        || (lower.contains("mean")
+            && lower.contains("std")
+            && lower.contains("min")
+            && lower.contains("max"))
+    {
         return Some(AnalysisType::Descriptive);
     }
 
     // Generic regression (catch-all for OLS)
-    if lower.contains("regression") || lower.contains("regress") ||
-       lower.contains("coef") || lower.contains("coefficient") ||
-       (lower.contains("r-squared") || lower.contains("r²") || lower.contains("adj r")) {
+    if lower.contains("regression")
+        || lower.contains("regress")
+        || lower.contains("coef")
+        || lower.contains("coefficient")
+        || (lower.contains("r-squared") || lower.contains("r²") || lower.contains("adj r"))
+    {
         return Some(AnalysisType::Regression);
     }
 
@@ -1322,33 +1453,115 @@ fn suggest_analysis_types(content: &str) -> Vec<(AnalysisType, f32)> {
     // Score each analysis type based on keyword presence
     let patterns: &[(AnalysisType, &[&str], f32)] = &[
         // High-specificity patterns
-        (AnalysisType::CoxHazard, &["hazard", "survival", "stcox", "cox"], 0.3),
-        (AnalysisType::DynamicGmm, &["gmm", "arellano", "xtabond", "dynamic panel"], 0.35),
-        (AnalysisType::InstrumentalVariables, &["2sls", "instrumental", "ivreg", "first stage"], 0.3),
-        (AnalysisType::HeckmanSelection, &["heckman", "selection", "mills"], 0.35),
-        (AnalysisType::DiffInDiff, &["diff-in-diff", "did", "treatment", "post"], 0.25),
-        (AnalysisType::Sem, &["sem", "structural equation", "path", "lavaan"], 0.3),
-        (AnalysisType::Mediation, &["mediation", "indirect", "sobel", "mediator"], 0.3),
-        (AnalysisType::Multilevel, &["multilevel", "mixed", "hlm", "random slope", "level-2"], 0.25),
-
+        (
+            AnalysisType::CoxHazard,
+            &["hazard", "survival", "stcox", "cox"],
+            0.3,
+        ),
+        (
+            AnalysisType::DynamicGmm,
+            &["gmm", "arellano", "xtabond", "dynamic panel"],
+            0.35,
+        ),
+        (
+            AnalysisType::InstrumentalVariables,
+            &["2sls", "instrumental", "ivreg", "first stage"],
+            0.3,
+        ),
+        (
+            AnalysisType::HeckmanSelection,
+            &["heckman", "selection", "mills"],
+            0.35,
+        ),
+        (
+            AnalysisType::DiffInDiff,
+            &["diff-in-diff", "did", "treatment", "post"],
+            0.25,
+        ),
+        (
+            AnalysisType::Sem,
+            &["sem", "structural equation", "path", "lavaan"],
+            0.3,
+        ),
+        (
+            AnalysisType::Mediation,
+            &["mediation", "indirect", "sobel", "mediator"],
+            0.3,
+        ),
+        (
+            AnalysisType::Multilevel,
+            &["multilevel", "mixed", "hlm", "random slope", "level-2"],
+            0.25,
+        ),
         // Medium-specificity patterns
-        (AnalysisType::FixedEffects, &["fixed effect", "within", "fe", "xtreg"], 0.2),
-        (AnalysisType::RandomEffects, &["random effect", "re", "between"], 0.2),
-        (AnalysisType::Logistic, &["logistic", "logit", "odds ratio", "binary"], 0.2),
-        (AnalysisType::OrderedLogit, &["ordered", "ordinal", "ologit"], 0.25),
-        (AnalysisType::Poisson, &["poisson", "count", "incidence"], 0.2),
-        (AnalysisType::NegativeBinomial, &["negative binomial", "nbreg", "overdispersion"], 0.25),
-
+        (
+            AnalysisType::FixedEffects,
+            &["fixed effect", "within", "fe", "xtreg"],
+            0.2,
+        ),
+        (
+            AnalysisType::RandomEffects,
+            &["random effect", "re", "between"],
+            0.2,
+        ),
+        (
+            AnalysisType::Logistic,
+            &["logistic", "logit", "odds ratio", "binary"],
+            0.2,
+        ),
+        (
+            AnalysisType::OrderedLogit,
+            &["ordered", "ordinal", "ologit"],
+            0.25,
+        ),
+        (
+            AnalysisType::Poisson,
+            &["poisson", "count", "incidence"],
+            0.2,
+        ),
+        (
+            AnalysisType::NegativeBinomial,
+            &["negative binomial", "nbreg", "overdispersion"],
+            0.25,
+        ),
         // Lower-specificity patterns
-        (AnalysisType::Correlation, &["correlation", "corr", "pearson", "spearman"], 0.2),
-        (AnalysisType::TTest, &["t-test", "ttest", "t test", "group mean"], 0.2),
-        (AnalysisType::Anova, &["anova", "f-test", "analysis of variance"], 0.2),
-        (AnalysisType::Regression, &["regression", "regress", "coefficient", "r-squared", "r²", "ols"], 0.15),
-        (AnalysisType::Descriptive, &["descriptive", "summary", "mean", "std dev"], 0.1),
+        (
+            AnalysisType::Correlation,
+            &["correlation", "corr", "pearson", "spearman"],
+            0.2,
+        ),
+        (
+            AnalysisType::TTest,
+            &["t-test", "ttest", "t test", "group mean"],
+            0.2,
+        ),
+        (
+            AnalysisType::Anova,
+            &["anova", "f-test", "analysis of variance"],
+            0.2,
+        ),
+        (
+            AnalysisType::Regression,
+            &[
+                "regression",
+                "regress",
+                "coefficient",
+                "r-squared",
+                "r²",
+                "ols",
+            ],
+            0.15,
+        ),
+        (
+            AnalysisType::Descriptive,
+            &["descriptive", "summary", "mean", "std dev"],
+            0.1,
+        ),
     ];
 
     for (analysis, keywords, weight) in patterns {
-        let score: f32 = keywords.iter()
+        let score: f32 = keywords
+            .iter()
             .filter(|kw| lower.contains(*kw))
             .map(|_| *weight)
             .sum();

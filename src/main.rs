@@ -23,7 +23,12 @@ async fn main() -> ExitCode {
 
     let result = match cli.command {
         Commands::Init { template, name } => cli::commands::init(template, name).await,
-        Commands::Build { file, engine, output, no_cache } => cli::commands::build(file, engine, output, no_cache).await,
+        Commands::Build {
+            file,
+            engine,
+            output,
+            no_cache,
+        } => cli::commands::build(file, engine, output, no_cache).await,
         Commands::Watch { file, port } => cli::commands::watch(file, port).await,
         Commands::Check { file } => cli::commands::check(file).await,
         Commands::Templates { action } => cli::commands::templates(action).await,

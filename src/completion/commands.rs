@@ -300,11 +300,7 @@ fn math_commands() -> Vec<CompletionItem> {
             "\\int_{${1:a}}^{${2:b}} ${3:} \\, d${4:x}",
             Some("Integral"),
         ),
-        CompletionItem::snippet(
-            "\\lim",
-            "\\lim_{${1:x \\to \\infty}} ${2:}",
-            Some("Limit"),
-        ),
+        CompletionItem::snippet("\\lim", "\\lim_{${1:x \\to \\infty}} ${2:}", Some("Limit")),
         // Greek letters
         CompletionItem::command("\\alpha", Some("α")),
         CompletionItem::command("\\beta", Some("β")),

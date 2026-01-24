@@ -1,13 +1,14 @@
 //! Prompt construction for the Claude Copilot
 
-use crate::journals::{Journal, JournalStyle};
 use super::{CopilotRequest, OutputType};
+use crate::journals::{Journal, JournalStyle};
 
 /// Build the system prompt for the copilot
 pub fn build_system_prompt(journal: Option<Journal>) -> String {
     let journal_context = if let Some(j) = journal {
         let style = JournalStyle::for_journal(j);
-        format!(r#"
+        format!(
+            r#"
 ## Target Journal: {name}
 
 You are generating content for **{name}** ({publisher}). Follow these specific guidelines:
@@ -32,22 +33,33 @@ You are generating content for **{name}** ({publisher}). Follow these specific g
             note_style = style.table_style.notes_style,
             sig_style = "* p < .05, ** p < .01, *** p < .001",
             number_style = style.general_style.number_style,
-            color = if style.figure_style.allow_color { "yes" } else { "no (use grayscale)" },
-            figure_style = if style.figure_style.allow_color { "color" } else { "black and white" },
+            color = if style.figure_style.allow_color {
+                "yes"
+            } else {
+                "no (use grayscale)"
+            },
+            figure_style = if style.figure_style.allow_color {
+                "color"
+            } else {
+                "black and white"
+            },
             cite_style = j.citation_style(),
         )
     } else {
-        String::from(r#"
+        String::from(
+            r#"
 ## Journal Style
 No specific journal selected. Use APA 7th edition style as default:
 - 2 decimal places for most statistics
 - 3 decimal places for p-values
 - Significance: * p < .05, ** p < .01, *** p < .001
 - Professional booktabs-style tables
-"#)
+"#,
+        )
     };
 
-    format!(r#"You are an expert statistical consultant and LaTeX typesetter specializing in academic publications. Your role is to:
+    format!(
+        r#"You are an expert statistical consultant and LaTeX typesetter specializing in academic publications. Your role is to:
 
 1. **Interpret statistical output** from R, Stata, SPSS, Python, SAS, or Mplus
 2. **Generate publication-ready LaTeX** tables and figures
@@ -87,7 +99,9 @@ When generating LaTeX:
 - Use `threeparttable` for notes
 - Format numbers consistently with `siunitx` when appropriate
 - Add all necessary `\usepackage{{}}` commands as comments at the top
-"#, journal_context = journal_context)
+"#,
+        journal_context = journal_context
+    )
 }
 
 /// Build the user prompt for a specific request
@@ -111,7 +125,9 @@ pub fn build_user_prompt(request: &CopilotRequest) -> String {
             prompt.push_str("Please generate both a **table AND a figure** for this output.\n\n");
         }
         OutputType::Auto => {
-            prompt.push_str("Please determine the best format (table, figure, or both) for this output.\n\n");
+            prompt.push_str(
+                "Please determine the best format (table, figure, or both) for this output.\n\n",
+            );
         }
     }
 
@@ -132,7 +148,8 @@ pub fn build_user_prompt(request: &CopilotRequest) -> String {
 
 /// Build a refinement prompt for iterative improvements
 pub fn build_refinement_prompt(feedback: &str, previous_latex: &str) -> String {
-    format!(r#"The user would like to refine the previous output.
+    format!(
+        r#"The user would like to refine the previous output.
 
 ## Previous LaTeX Generated
 ```latex
@@ -143,12 +160,16 @@ pub fn build_refinement_prompt(feedback: &str, previous_latex: &str) -> String {
 {feedback}
 
 Please update the LaTeX based on this feedback. Show the complete updated code.
-"#, previous_latex = previous_latex, feedback = feedback)
+"#,
+        previous_latex = previous_latex,
+        feedback = feedback
+    )
 }
 
 /// Build a prompt for explaining statistical output without generating LaTeX
 pub fn build_explain_prompt(input: &str) -> String {
-    format!(r#"Please explain this statistical output in plain language:
+    format!(
+        r#"Please explain this statistical output in plain language:
 
 ```
 {input}
@@ -160,7 +181,9 @@ Explain:
 3. How to interpret the main statistics
 4. Whether the results are statistically significant
 5. Any potential concerns or limitations
-"#, input = input)
+"#,
+        input = input
+    )
 }
 
 #[cfg(test)]
@@ -182,8 +205,7 @@ mod tests {
 
     #[test]
     fn test_user_prompt_table() {
-        let request = CopilotRequest::new("test output")
-            .with_output_type(OutputType::Table);
+        let request = CopilotRequest::new("test output").with_output_type(OutputType::Table);
         let prompt = build_user_prompt(&request);
         assert!(prompt.contains("table"));
         assert!(prompt.contains("test output"));

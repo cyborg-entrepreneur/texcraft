@@ -61,8 +61,12 @@ pub async fn compile(
     // Ensure output directory exists
     std::fs::create_dir_all(output_dir)?;
 
-    let input_abs = input.canonicalize().context("Failed to resolve input path")?;
-    let output_abs = output_dir.canonicalize().context("Failed to resolve output path")?;
+    let input_abs = input
+        .canonicalize()
+        .context("Failed to resolve input path")?;
+    let output_abs = output_dir
+        .canonicalize()
+        .context("Failed to resolve output path")?;
 
     let file_stem = input
         .file_stem()
@@ -260,7 +264,12 @@ pub async fn compile_with_cache(
     }
 
     // Update cache
-    if let Err(e) = cache.update(input, dependencies, result.output_file.clone(), result.success) {
+    if let Err(e) = cache.update(
+        input,
+        dependencies,
+        result.output_file.clone(),
+        result.success,
+    ) {
         // Cache update failure is not fatal, just log it
         eprintln!("Warning: Failed to update compilation cache: {}", e);
     }
@@ -281,13 +290,19 @@ fn parse_log(content: &str) -> (Vec<String>, Vec<String>) {
     for (i, line) in lines.iter().enumerate() {
         // Check for missing file errors (higher priority)
         if let Some(caps) = MISSING_FILE_RE.captures(line) {
-            errors.push(format!("File not found: '{}' - check the filename and path", &caps[1]));
+            errors.push(format!(
+                "File not found: '{}' - check the filename and path",
+                &caps[1]
+            ));
             continue;
         }
 
         // Check for missing package errors
         if let Some(caps) = MISSING_PACKAGE_RE.captures(line) {
-            errors.push(format!("Package '{}' not found - install it or check the name", &caps[1]));
+            errors.push(format!(
+                "Package '{}' not found - install it or check the name",
+                &caps[1]
+            ));
             continue;
         }
 
@@ -340,7 +355,10 @@ fn parse_log(content: &str) -> (Vec<String>, Vec<String>) {
             let msg = &caps[2];
             // Try to get line number from following lines
             let line_info = if i + 1 < lines.len() {
-                if let Some(line_caps) = Regex::new(r"on input line (\d+)").unwrap().captures(lines[i + 1]) {
+                if let Some(line_caps) = Regex::new(r"on input line (\d+)")
+                    .unwrap()
+                    .captures(lines[i + 1])
+                {
                     format!(" (line {})", &line_caps[1])
                 } else {
                     String::new()
@@ -354,13 +372,19 @@ fn parse_log(content: &str) -> (Vec<String>, Vec<String>) {
 
         // Check for undefined references
         if let Some(caps) = UNDEFINED_REF_RE.captures(line) {
-            warnings.push(format!("Undefined reference: '{}' - add \\label{{{}}} where needed", &caps[1], &caps[1]));
+            warnings.push(format!(
+                "Undefined reference: '{}' - add \\label{{{}}} where needed",
+                &caps[1], &caps[1]
+            ));
             continue;
         }
 
         // Check for undefined citations
         if let Some(caps) = UNDEFINED_CITE_RE.captures(line) {
-            warnings.push(format!("Undefined citation: '{}' - check your .bib file", &caps[1]));
+            warnings.push(format!(
+                "Undefined citation: '{}' - check your .bib file",
+                &caps[1]
+            ));
             continue;
         }
 
@@ -441,7 +465,11 @@ async fn run_bibtex(input: &Path, output_dir: &Path) -> Result<()> {
                         "{} failed: {}{}",
                         cmd_name,
                         stderr,
-                        if stderr.is_empty() { stdout.as_ref() } else { "" }
+                        if stderr.is_empty() {
+                            stdout.as_ref()
+                        } else {
+                            ""
+                        }
                     );
                 }
             }
@@ -465,8 +493,22 @@ async fn run_bibtex(input: &Path, output_dir: &Path) -> Result<()> {
 /// Clean auxiliary files
 fn clean_aux_files(output_dir: &Path, file_stem: &str) {
     let extensions = [
-        "aux", "log", "out", "toc", "lof", "lot", "bbl", "blg", "bcf", "run.xml", "fls",
-        "fdb_latexmk", "synctex.gz", "nav", "snm", "vrb",
+        "aux",
+        "log",
+        "out",
+        "toc",
+        "lof",
+        "lot",
+        "bbl",
+        "blg",
+        "bcf",
+        "run.xml",
+        "fls",
+        "fdb_latexmk",
+        "synctex.gz",
+        "nav",
+        "snm",
+        "vrb",
     ];
 
     for ext in &extensions {
@@ -477,7 +519,9 @@ fn clean_aux_files(output_dir: &Path, file_stem: &str) {
 
 /// Export to HTML using htlatex/make4ht
 pub async fn export_html(input: &Path, output_dir: &Path) -> Result<()> {
-    let output_abs = output_dir.canonicalize().unwrap_or_else(|_| output_dir.to_path_buf());
+    let output_abs = output_dir
+        .canonicalize()
+        .unwrap_or_else(|_| output_dir.to_path_buf());
 
     // Check for make4ht first (preferred)
     let make4ht_available = Command::new("make4ht")
@@ -488,9 +532,7 @@ pub async fn export_html(input: &Path, output_dir: &Path) -> Result<()> {
 
     if make4ht_available {
         let mut cmd = Command::new("make4ht");
-        cmd.arg("-d")
-            .arg(&output_abs)
-            .arg(input);
+        cmd.arg("-d").arg(&output_abs).arg(input);
 
         if let Some(parent) = input.parent() {
             cmd.current_dir(parent);

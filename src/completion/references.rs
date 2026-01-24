@@ -80,10 +80,7 @@ mod tests {
     #[test]
     fn test_reference_completions() {
         let mut info = DocumentInfo::default();
-        info.labels = vec![
-            "sec:intro".to_string(),
-            "fig:example".to_string(),
-        ];
+        info.labels = vec!["sec:intro".to_string(), "fig:example".to_string()];
 
         let completions = get_reference_completions(&info);
         assert_eq!(completions.len(), 2);

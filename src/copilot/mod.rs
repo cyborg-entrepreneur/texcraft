@@ -85,7 +85,10 @@ impl std::str::FromStr for OutputType {
             "figure" | "chart" | "plot" => Ok(OutputType::Figure),
             "both" => Ok(OutputType::Both),
             "auto" => Ok(OutputType::Auto),
-            _ => anyhow::bail!("Unknown output type: {}. Use: table, figure, both, or auto", s),
+            _ => anyhow::bail!(
+                "Unknown output type: {}. Use: table, figure, both, or auto",
+                s
+            ),
         }
     }
 }
@@ -153,9 +156,7 @@ pub struct CopilotResponse {
 /// Read statistical output from a file
 pub fn read_input_file(path: &Path) -> Result<String> {
     // Handle different file types
-    let extension = path.extension()
-        .and_then(|e| e.to_str())
-        .unwrap_or("");
+    let extension = path.extension().and_then(|e| e.to_str()).unwrap_or("");
 
     match extension.to_lowercase().as_str() {
         "json" => {
@@ -206,7 +207,10 @@ pub fn detect_source(content: &str) -> Option<&'static str> {
     let content_lower = content.to_lowercase();
 
     // R indicators
-    if content.contains("Coefficients:") && content.contains("Estimate") && content.contains("Std. Error") {
+    if content.contains("Coefficients:")
+        && content.contains("Estimate")
+        && content.contains("Std. Error")
+    {
         return Some("R (lm/glm)");
     }
     if content.contains("lme4") || content.contains("Linear mixed model") {
@@ -218,7 +222,9 @@ pub fn detect_source(content: &str) -> Option<&'static str> {
     if content.contains("brms") || content.contains("Family: ") && content.contains("Draws:") {
         return Some("R (brms Bayesian)");
     }
-    if content.contains("anova(") || (content.contains("Df") && content.contains("Sum Sq") && content.contains("F value")) {
+    if content.contains("anova(")
+        || (content.contains("Df") && content.contains("Sum Sq") && content.contains("F value"))
+    {
         return Some("R (ANOVA)");
     }
 
@@ -266,8 +272,11 @@ pub fn detect_source(content: &str) -> Option<&'static str> {
     }
 
     // Generic statistical output
-    if content.contains("p-value") || content.contains("p value") ||
-       content.contains("coefficient") || content.contains("standard error") {
+    if content.contains("p-value")
+        || content.contains("p value")
+        || content.contains("coefficient")
+        || content.contains("standard error")
+    {
         return Some("Statistical Output");
     }
 
@@ -313,8 +322,17 @@ Model:                            OLS   Adj. R-squared:                  0.478
 
     #[test]
     fn test_output_type_parsing() {
-        assert!(matches!("table".parse::<OutputType>().unwrap(), OutputType::Table));
-        assert!(matches!("figure".parse::<OutputType>().unwrap(), OutputType::Figure));
-        assert!(matches!("auto".parse::<OutputType>().unwrap(), OutputType::Auto));
+        assert!(matches!(
+            "table".parse::<OutputType>().unwrap(),
+            OutputType::Table
+        ));
+        assert!(matches!(
+            "figure".parse::<OutputType>().unwrap(),
+            OutputType::Figure
+        ));
+        assert!(matches!(
+            "auto".parse::<OutputType>().unwrap(),
+            OutputType::Auto
+        ));
     }
 }

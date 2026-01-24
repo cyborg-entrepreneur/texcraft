@@ -126,9 +126,9 @@ mod compiler_tests {
 
 #[cfg(test)]
 mod validator_tests {
-    use texcraft::validator::{Diagnostic, Severity, ValidationResult};
-    use texcraft::cli::config::ValidationConfig;
     use std::path::PathBuf;
+    use texcraft::cli::config::ValidationConfig;
+    use texcraft::validator::{Diagnostic, Severity, ValidationResult};
 
     #[test]
     fn test_diagnostic_creation() {
@@ -140,8 +140,7 @@ mod validator_tests {
 
     #[test]
     fn test_diagnostic_with_suggestion() {
-        let diag = Diagnostic::warning("Test warning", 1, 1)
-            .with_suggestion("Fix this");
+        let diag = Diagnostic::warning("Test warning", 1, 1).with_suggestion("Fix this");
         assert_eq!(diag.suggestion, Some("Fix this".to_string()));
     }
 
