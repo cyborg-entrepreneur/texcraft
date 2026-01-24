@@ -376,7 +376,12 @@ pub async fn check(file: Option<PathBuf>) -> Result<()> {
     Ok(())
 }
 
-fn print_diagnostic(file: &std::path::Path, diag: &validator::Diagnostic, level: &str, _color: &str) {
+fn print_diagnostic(
+    file: &std::path::Path,
+    diag: &validator::Diagnostic,
+    level: &str,
+    _color: &str,
+) {
     let location = format!("{}:{}:{}", file.display(), diag.line, diag.column);
 
     let level_colored = match level {
