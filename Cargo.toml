@@ -47,7 +47,7 @@ lazy_static = "1"
 # File system utilities
 walkdir = "2"
 include_dir = "0.7"
-dirs = "5"
+dirs = "6"
 
 # Misc
 uuid = { version = "1", features = ["v4"] }
