@@ -4,6 +4,8 @@
 //! output from R, Stata, SPSS, Python and generate journal-compliant LaTeX
 //! tables, figures, and charts.
 
+#![allow(dead_code)]
+
 pub mod api;
 pub mod prompt;
 pub mod session;

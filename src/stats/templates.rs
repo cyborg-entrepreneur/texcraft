@@ -1,5 +1,7 @@
 //! Template implementations for statistical tables
 
+#![allow(dead_code)]
+
 use super::AnalysisType;
 use crate::journals::Journal;
 use std::collections::HashMap;

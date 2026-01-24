@@ -3,6 +3,8 @@
 //! This module provides pre-built, journal-compliant templates for common
 //! statistical outputs. No AI required - just fill in your values.
 
+#![allow(dead_code)]
+
 pub mod templates;
 
 use crate::journals::Journal;
