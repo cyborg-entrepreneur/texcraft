@@ -38,7 +38,7 @@ thiserror = "1"
 anyhow = "1"
 
 # Terminal output
-colored = "2"
+colored = "3"
 
 # Regex and parsing
 regex = "1"
